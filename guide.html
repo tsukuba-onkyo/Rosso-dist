@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>回路の型 — エフェクター回路のカタログ | Rosso</title>
-<meta name="description" content="ボルテージフォロワ、負帰還、ダイオードクリップ、BBD、コーラス — エフェクターの回路はいくつかの「型」の組み合わせでできています。50の型を、つまみで動かせる図と一緒に並べたカタログ。">
+<meta name="description" content="ボルテージフォロワ、負帰還、ダイオードクリップ、BBD、コーラスなど、エフェクターの回路は定番の「型」の組み合わせでできています。50の型を、つまみで動かせる図と一緒にまとめたカタログです。">
 <meta property="og:title" content="回路の型 — エフェクター回路のカタログ | Rosso">
-<meta property="og:description" content="エフェクターを作るための50の回路パターンを、つまみで動かせる図と一緒に並べたカタログ。">
+<meta property="og:description" content="エフェクター自作でよく使う50の回路パターンを、つまみで動かせる図と一緒にまとめたカタログです。">
 <meta property="og:type" content="article">
 
 <!-- ============================================================
@@ -28,61 +28,81 @@
 <meta property="og:image" content="https://rosso.tsukubaonkyo.com/ogp.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Rosso — 回路図を描く。その場で音が鳴る。">
+<meta property="og:image:alt" content="Rosso — 回路図を描いたら、その場で音が鳴る。">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="回路の型 — エフェクター回路のカタログ | Rosso">
-<meta name="twitter:description" content="エフェクターを作るための50の回路パターンを、つまみで動かせる図と一緒に並べたカタログ。">
+<meta name="twitter:description" content="エフェクター自作でよく使う50の回路パターンを、つまみで動かせる図と一緒にまとめたカタログです。">
 <meta name="twitter:image" content="https://rosso.tsukubaonkyo.com/ogp.png">
 <meta name="twitter:site" content="@tsukuba_ac">
 <link rel="icon" href="icon.png">
 <style>
 /* ============================================================
    Rosso 配布ページ — 回路の型カタログ
-   配色・字組みは site/index.html と同じトークンを使う
+   色・書体は site/index.html と同じ (アプリ本体 css/style.css の :root と同値)。
+   カテゴリは色ではなく名札の文字で分ける。色を持つのは動く図の中の信号だけ
+   (入力 --sig-in・出力 --sig-out・電源 --sig-pwr・制御 --sig-ctrl)。
    ============================================================ */
+/* 書体は同梱 (Google に訪問者の IP を送らない)。ページで使う文字だけに絞ってある。
+   作るのは scripts/build-site-fonts.js。文字を足したら作り直す (tests/site_test.js が見る) */
+@font-face{font-family:"LINE Seed JP";font-weight:400;font-display:swap;src:url("fonts/line-seed-jp-400.woff2") format("woff2")}
+@font-face{font-family:"LINE Seed JP";font-weight:700;font-display:swap;src:url("fonts/line-seed-jp-700.woff2") format("woff2")}
+@font-face{font-family:"LINE Seed JP";font-weight:800;font-display:swap;src:url("fonts/line-seed-jp-800.woff2") format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-weight:100 800;font-display:swap;src:url("fonts/jetbrains-mono.woff2") format("woff2")}
 :root{
-  --bg:#0b0c10; --bg2:#101216; --bg3:#1a1d24; --panel:#0e1014;
-  --border:#23262e; --text:#e8eaef; --muted:#7c8290;
-  --blue:#6a9bff; --green:#0be09a; --orange:#ff7a3d;
-  --purple:#9d8cff; --red:#ff4a5e; --cyan:#3ad6ea; --yellow:#ffd166;
-  --sans:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;
-  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  /* 面・線・文字 (アプリと同値) */
+  --bg-0:#0b0b0c; --bg-1:#121213; --bg-2:#1c1c1c; --bg-3:#242424; --bg-4:#2e2e2e;
+  --line-1:#1f1f1f; --line-2:#333333; --line-3:#444444;
+  --fg-0:#f2f2f2; --fg-1:#c9c9c9; --fg-2:#8a8a8a; --fg-3:#5a5a5a;
+  --accent:#f2f2f2; --accent-ink:#0b0b0c;
+  /* 意味色 */
+  --warn:#e0a53a; --err:#e5484d; --ok:#3ecf8e;
+  /* 信号色 — 回路図・波形・信号の流れの中だけ */
+  --sig-in:#5aa2ff; --sig-out:#2ee6a6; --sig-pwr:#ff8a4a; --sig-ctrl:#b49cff;
+  --wire:#b4b4b4; --sym:#d6d6d6; --sel:#ffffff;
+  /* ページ内の呼び名 */
+  --bg:var(--bg-0); --bg2:var(--bg-1); --bg3:var(--bg-2); --panel:#0f0f0f;
+  --border:var(--line-2); --text:var(--fg-0); --muted:var(--fg-2);
+  --sans:"LINE Seed JP",-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;
+  /* 等幅の中にも日本語が出る (「01 / 置く」など) ので、次に LINE Seed JP を置く */
+  --mono:"JetBrains Mono","LINE Seed JP",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --edge:min(6vw,72px);
-  --c:var(--blue);            /* カード1枚ごとに上書きされるカテゴリ色 */
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{
-  margin:0; background:var(--bg); color:var(--text);
-  font-family:var(--sans); line-height:1.75;
+  margin:0; background:var(--bg); color:var(--fg-1);
+  font-family:var(--sans); font-weight:400; line-height:1.75;
   font-feature-settings:"palt" 1;
   overflow-x:hidden;
 }
 img{max-width:100%;display:block}
-a{color:var(--blue);text-decoration:none}
+a{color:var(--fg-0);text-decoration:none}
+p a:not(.btn){text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line-3)}
+h1,h2,h3{color:var(--fg-0)}
 
 /* ---------- ヘッダ (index.html と同一) ---------- */
 header{
   position:fixed;top:0;left:0;right:0;z-index:90;
   display:flex;align-items:center;gap:20px;
   padding:14px var(--edge);
-  background:rgba(11,12,16,.72);
+  background:rgba(11,11,12,.72);
   backdrop-filter:saturate(1.6) blur(18px);
   -webkit-backdrop-filter:saturate(1.6) blur(18px);
   border-bottom:1px solid var(--border);
 }
-.brand{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:.01em;font-size:17px;color:var(--text)}
-.brand .spark{color:var(--orange)}
+/* ロゴはアプリのツールバーと同じ (js/icons.js の logo と、字間を開けた大文字) */
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;font-size:15px;color:var(--fg-0)}
+.spark{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:miter;vertical-align:-3px}
 header nav{margin-left:auto;display:flex;gap:26px;font-size:14px;color:var(--muted);align-items:center}
 header nav a{color:inherit;transition:color .2s}
 header nav a:hover{color:var(--text)}
 .top-dl{
-  padding:8px 17px;border-radius:999px;font-size:13.5px;font-weight:600;
-  background:var(--text);color:#0b0c10;transition:transform .2s, opacity .2s;
+  padding:8px 17px;border-radius:8px;font-size:13.5px;font-weight:700;
+  background:var(--accent);color:var(--accent-ink);transition:transform .2s, opacity .2s;
 }
 .top-dl:hover{transform:translateY(-1px);opacity:.9}
 @media(max-width:980px){header nav a:not(.top-dl):not(.lang-btn){display:none}}
-.lang-btn{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:12.5px;letter-spacing:.04em}
+.lang-btn{border:1px solid var(--border);border-radius:6px;padding:5px 12px;font-size:12.5px;letter-spacing:.04em}
 .lang-btn:hover{color:var(--text);border-color:var(--muted)}
 .i18n-bar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:60;align-items:center;justify-content:center;gap:12px;padding:11px 46px 11px 16px;background:var(--bg2);border-top:1px solid var(--border);font-size:13.5px;color:var(--muted);text-align:center}
 .i18n-bar.on{display:flex}
@@ -96,16 +116,20 @@ section{padding:clamp(64px,9vh,110px) var(--edge);position:relative}
 .wrap{max-width:1320px;margin:0 auto}
 .eyebrow{
   font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;
-  color:var(--blue);margin:0 0 20px;display:flex;align-items:center;gap:11px;
+  color:var(--fg-2);margin:0 0 20px;display:flex;align-items:center;gap:11px;
 }
 .eyebrow::before{content:"";width:26px;height:1px;background:currentColor;opacity:.55}
-h1{font-size:clamp(34px,6.4vw,74px);line-height:1.1;margin:0 0 24px;font-weight:800;letter-spacing:-.032em}
-h1 .l2{display:block;background:linear-gradient(96deg,var(--blue),var(--green));
-  -webkit-background-clip:text;background-clip:text;color:transparent}
+/* 見出しはトップの導入の最後と同じ (ExtraBold に 1.2px の白い線) */
+h1{font-size:clamp(32px,5.6vw,64px);line-height:1.22;margin:0 0 24px;font-weight:800;letter-spacing:.01em;
+  color:var(--fg-0);-webkit-text-stroke:1.2px var(--fg-0)}
+h1 .l2{display:block}
+/* 線の太さは字の大きさに比例させる (64px で 1.2px)。小さい字 (スマホで 32px) に 1.2px のままだと
+   画数の多い字 (鳴・場・描) の内側が潰れるため。0.7px より細くはしない */
+h1{-webkit-text-stroke-width:clamp(.7px,.019em,1.2px)}
 h2{font-size:clamp(26px,3.4vw,42px);line-height:1.26;margin:0 0 20px;font-weight:800;letter-spacing:-.018em}
-.lede{font-size:clamp(16px,1.5vw,19.5px);color:#b9bfcc;margin:0 0 18px;max-width:70ch}
+.lede{font-size:clamp(16px,1.5vw,19.5px);color:var(--fg-1);margin:0 0 18px;max-width:70ch}
 .note{font-size:13.5px;color:var(--muted);max-width:74ch}
-.hl{color:var(--green)} .hl-b{color:var(--blue)} .hl-o{color:var(--orange)} .hl-p{color:var(--purple)}
+.hl,.hl-b,.hl-o,.hl-p{color:var(--fg-0);font-weight:700}
 
 /* 出現アニメ。JS が動いたときだけ隠れる (落ちても真っ白にならない) */
 .rise{transition:opacity .7s cubic-bezier(.2,.7,.25,1),transform .7s cubic-bezier(.2,.7,.25,1)}
@@ -115,11 +139,6 @@ h2{font-size:clamp(26px,3.4vw,42px);line-height:1.26;margin:0 0 20px;font-weight
 
 /* ---------- ヒーロー ---------- */
 .hero{padding-top:clamp(120px,17vh,190px);padding-bottom:clamp(40px,6vh,70px);overflow:hidden}
-.hero::before{
-  content:"";position:absolute;left:50%;top:-42%;transform:translateX(-50%);
-  width:min(1300px,155vw);aspect-ratio:1.7;pointer-events:none;
-  background:radial-gradient(ellipse at center,rgba(106,155,255,.15),rgba(11,224,154,.05) 42%,transparent 70%);
-}
 .hero-in{position:relative;max-width:1320px;margin:0 auto}
 .crumbs{font-family:var(--mono);font-size:12px;color:var(--muted);margin:0 0 22px;letter-spacing:.04em}
 .crumbs a{color:var(--muted)} .crumbs a:hover{color:var(--text)}
@@ -127,9 +146,8 @@ h2{font-size:clamp(26px,3.4vw,42px);line-height:1.26;margin:0 0 20px;font-weight
 /* ---------- カテゴリの目次 ---------- */
 .cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:10px;margin-top:38px}
 .cat{
-  --c:var(--blue);
   display:block;text-align:left;cursor:pointer;font:inherit;color:var(--text);
-  border:1px solid var(--border);border-top:2px solid var(--c);border-radius:12px;
+  border:1px solid var(--border);border-radius:8px;
   background:var(--bg2);padding:15px 16px 14px;
   transition:transform .25s ease, border-color .25s ease, background .25s ease;
 }
@@ -137,29 +155,29 @@ h2{font-size:clamp(26px,3.4vw,42px);line-height:1.26;margin:0 0 20px;font-weight
 .cat b{display:block;font-size:15px;font-weight:700;letter-spacing:-.01em;margin-bottom:3px}
 .cat span{display:block;font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.06em}
 .cat i{display:block;font-style:normal;font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:7px}
-.cat em{font-style:normal;color:var(--c)}
+.cat em{font-style:normal;color:var(--fg-0)}
 
 /* ---------- 絞り込みバー ---------- */
 .filter{
   position:sticky;top:57px;z-index:70;margin:0 calc(var(--edge) * -1);
-  padding:12px var(--edge);background:rgba(11,12,16,.86);
+  padding:12px var(--edge);background:rgba(11,11,12,.86);
   backdrop-filter:saturate(1.5) blur(14px);-webkit-backdrop-filter:saturate(1.5) blur(14px);
   border-top:1px solid var(--border);border-bottom:1px solid var(--border);
   display:flex;flex-wrap:wrap;gap:8px;align-items:center;
 }
 .fb{
-  --c:var(--muted);
   font:inherit;font-size:13px;line-height:1;cursor:pointer;color:var(--muted);
-  border:1px solid var(--border);border-radius:999px;padding:8px 15px;background:var(--bg2);
+  border:1px solid var(--border);border-radius:6px;padding:8px 15px;background:var(--bg2);
   transition:color .2s, border-color .2s, background .2s;white-space:nowrap;
 }
 .fb:hover{color:var(--text);border-color:var(--muted)}
-.fb.on{color:var(--c);border-color:var(--c);background:color-mix(in srgb, var(--c) 12%, transparent)}
-.fb:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+/* 選んだ物は白抜き (色に頼らずに分かる) */
+.fb.on{color:var(--accent-ink);border-color:var(--fg-0);background:var(--fg-0)}
+.fb:focus-visible{outline:2px solid var(--fg-0);outline-offset:2px}
 .fb .n{font-family:var(--mono);font-size:11px;opacity:.65;margin-left:6px}
 .fsearch{
   margin-left:auto;display:flex;align-items:center;gap:8px;
-  border:1px solid var(--border);border-radius:999px;background:var(--bg2);padding:6px 14px;
+  border:1px solid var(--border);border-radius:6px;background:var(--bg2);padding:6px 14px;
 }
 .fsearch input{
   font:inherit;font-size:13px;background:none;border:0;color:var(--text);width:min(30vw,190px);outline:none;
@@ -176,44 +194,36 @@ h2{font-size:clamp(26px,3.4vw,42px);line-height:1.26;margin:0 0 20px;font-weight
 }
 @media(max-width:520px){.grid{grid-template-columns:1fr}}
 .ar{
-  --c:var(--blue);
   position:relative;overflow:hidden;
-  border:1px solid var(--border);border-radius:16px;
-  background:linear-gradient(180deg,var(--bg2),var(--panel));
+  border:1px solid var(--border);border-radius:10px;
+  background:var(--bg2);
   padding:22px 22px 18px;
   transition:border-color .3s ease, transform .3s ease;
 }
-.ar::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--c);opacity:.8}
-.ar::after{
-  content:"";position:absolute;right:-90px;top:-110px;width:260px;height:260px;pointer-events:none;
-  background:radial-gradient(circle,color-mix(in srgb, var(--c) 22%, transparent),transparent 68%);
-  opacity:.5;transition:opacity .35s ease;
-}
-.ar:hover{border-color:color-mix(in srgb, var(--c) 40%, var(--border));transform:translateY(-2px)}
-.ar:hover::after{opacity:.85}
+.ar:hover{border-color:var(--line-3);transform:translateY(-2px)}
 .ar.hide{display:none}
 .ar-h{display:flex;align-items:flex-start;gap:13px;position:relative}
 .ar-n{
-  font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--c);
-  border:1px solid color-mix(in srgb, var(--c) 45%, var(--border));border-radius:7px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--fg-0);
+  border:1px solid var(--line-3);border-radius:4px;
   padding:4px 7px;line-height:1;margin-top:5px;flex:none;
 }
 .ar-t{flex:1;min-width:0}
 .ar-t h3{font-size:18px;margin:0;font-weight:700;letter-spacing:-.012em;line-height:1.4}
 .ar-t p{margin:1px 0 0;font-family:var(--mono);font-size:11.5px;color:var(--muted);letter-spacing:.03em}
 .ar-tag{
-  font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--c);flex:none;margin-top:6px;
-  background:color-mix(in srgb, var(--c) 13%, transparent);
-  border:1px solid color-mix(in srgb, var(--c) 32%, transparent);
-  border-radius:999px;padding:3px 10px;line-height:1.5;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--fg-1);flex:none;margin-top:6px;
+  background:var(--bg-3);
+  border:1px solid var(--border);
+  border-radius:4px;padding:3px 10px;line-height:1.5;
 }
-.ar-d{margin:13px 0 0;font-size:13.8px;color:#a9b0be;line-height:1.78}
-.ar-d b{color:var(--text);font-weight:600}
-.ar-d code{font-family:var(--mono);font-size:12.5px;background:var(--bg3);padding:1px 5px;border-radius:4px;color:#b9c2d2}
+.ar-d{margin:13px 0 0;font-size:13.8px;color:var(--fg-1);line-height:1.78}
+.ar-d b{color:var(--text);font-weight:700}
+.ar-d code{font-family:var(--mono);font-size:12.5px;background:var(--bg3);padding:1px 5px;border-radius:4px;color:var(--fg-1)}
 
 /* 回路図 (index.html の .sch と同じ描き方) */
 .ar-sch{
-  margin-top:14px;border:1px solid var(--border);border-radius:11px;
+  margin-top:14px;border:1px solid var(--border);border-radius:6px;
   background:var(--panel);padding:6px 10px;overflow:hidden;position:relative;
 }
 .ar-sch::before{
@@ -222,21 +232,22 @@ h2{font-size:clamp(26px,3.4vw,42px);line-height:1.26;margin:0 0 20px;font-weight
                    linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);
   background-size:18px 18px;
 }
-.sch{display:block;width:100%;height:auto;color:#c3cbdb;position:relative}
+/* 回路図はアプリのキャンバスと同じ階調 (記号 --sym・配線 --wire・選択 --sel) */
+.sch{display:block;width:100%;height:auto;color:var(--sym);position:relative}
 .sch line,.sch path,.sch rect,.sch circle,.sch polyline{
   fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;
 }
-.sch .ln{stroke:#8792a8}
+.sch .ln{stroke:var(--wire)}
 .sch .fill{fill:currentColor;stroke:none}
-.sch .jn{fill:#8792a8;stroke:none}
-.sch .dec{stroke:#7c8290}
-.sch .hot{stroke:var(--c)}
-.sch text{fill:#8e98ab;stroke:none;font-family:var(--mono);font-size:10px;font-weight:500}
-.sch text.k{fill:var(--c)}
+.sch .jn{fill:var(--wire);stroke:none}
+.sch .dec{stroke:var(--fg-2)}
+.sch .hot{stroke:var(--sel)}
+.sch text{fill:var(--fg-2);stroke:none;font-family:var(--mono);font-size:10px;font-weight:500}
+.sch text.k{fill:var(--fg-0)}
 
 /* 動く図 */
 .ar-viz{
-  margin-top:12px;border:1px solid var(--border);border-radius:11px;background:var(--panel);
+  margin-top:12px;border:1px solid var(--border);border-radius:6px;background:var(--panel);
   position:relative;overflow:hidden;
 }
 .ar-viz canvas{display:block;width:100%;height:138px}
@@ -246,7 +257,7 @@ h2{font-size:clamp(26px,3.4vw,42px);line-height:1.26;margin:0 0 20px;font-weight
 }
 .ar-viz .vz-r{
   position:absolute;right:10px;top:8px;font-family:var(--mono);font-size:11px;
-  color:var(--c);pointer-events:none;
+  color:var(--fg-0);pointer-events:none;
 }
 
 /* つまみ */
@@ -264,13 +275,13 @@ h2{font-size:clamp(26px,3.4vw,42px);line-height:1.26;margin:0 0 20px;font-weight
 }
 .knob input[type=range]::-webkit-slider-thumb{
   -webkit-appearance:none;appearance:none;width:14px;height:14px;border-radius:50%;
-  background:var(--c);border:2px solid var(--bg);cursor:pointer;
-  box-shadow:0 0 0 1px color-mix(in srgb, var(--c) 55%, transparent), 0 0 10px color-mix(in srgb, var(--c) 45%, transparent);
+  background:var(--fg-0);border:2px solid var(--bg);cursor:pointer;
+  box-shadow:0 0 0 1px var(--line-3);
 }
 .knob input[type=range]::-moz-range-thumb{
-  width:14px;height:14px;border-radius:50%;background:var(--c);border:2px solid var(--bg);cursor:pointer;
+  width:14px;height:14px;border-radius:50%;background:var(--fg-0);border:2px solid var(--bg);cursor:pointer;
 }
-.knob input[type=range]:focus-visible{outline:2px solid var(--c);outline-offset:4px}
+.knob input[type=range]:focus-visible{outline:2px solid var(--fg-0);outline-offset:4px}
 .knob .val{
   font-family:var(--mono);font-size:11.5px;color:var(--text);
   grid-row:1;grid-column:2;text-align:right;white-space:nowrap;
@@ -278,12 +289,12 @@ h2{font-size:clamp(26px,3.4vw,42px);line-height:1.26;margin:0 0 20px;font-weight
 .ar-sw{display:flex;flex-wrap:wrap;gap:7px}
 .sw{
   font:inherit;font-size:11.5px;font-family:var(--mono);line-height:1;cursor:pointer;
-  border:1px solid var(--border);border-radius:8px;background:var(--bg3);color:var(--muted);
+  border:1px solid var(--border);border-radius:6px;background:var(--bg3);color:var(--muted);
   padding:7px 11px;transition:all .2s;
 }
 .sw:hover{color:var(--text)}
-.sw.on{border-color:var(--c);color:var(--c);background:color-mix(in srgb, var(--c) 12%, transparent)}
-.sw:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.sw.on{border-color:var(--fg-0);color:var(--accent-ink);background:var(--fg-0)}
+.sw:focus-visible{outline:2px solid var(--fg-0);outline-offset:2px}
 
 /* 下段 (Rosso で試す) */
 .ar-f{
@@ -291,37 +302,37 @@ h2{font-size:clamp(26px,3.4vw,42px);line-height:1.26;margin:0 0 20px;font-weight
   margin-top:15px;padding-top:13px;border-top:1px solid var(--border);
 }
 .ar-f .ix{
-  font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--c);flex:none;margin-top:3px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--fg-2);flex:none;margin-top:3px;
 }
 .ar-f .try{font-size:12.3px;color:var(--muted);line-height:1.65}
-.ar-f .try b{color:#9aa5b8;font-weight:500}
+.ar-f .try b{color:var(--fg-1);font-weight:700}
 
 /* ---------- 読み方の案内 ---------- */
 .howto{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:34px}
-.ht{border:1px solid var(--border);border-radius:13px;background:var(--bg2);padding:20px 21px}
+.ht{border:1px solid var(--border);border-radius:8px;background:var(--bg2);padding:20px 21px}
 .ht h3{font-size:15px;margin:0 0 8px;font-weight:700}
 .ht p{margin:0;font-size:13.2px;color:var(--muted);line-height:1.75}
-.ht .k{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--blue);display:block;margin-bottom:9px}
+.ht .k{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--fg-2);display:block;margin-bottom:9px}
 
 /* ---------- 末尾のCTA ---------- */
-.tail{border-top:1px solid var(--border);background:linear-gradient(180deg,var(--bg),#0d1015)}
+.tail{border-top:1px solid var(--border)}
 .tail .btn{
   display:inline-flex;align-items:center;gap:10px;
-  padding:14px 28px;border-radius:999px;font-weight:650;font-size:15.5px;
+  padding:14px 28px;border-radius:8px;font-weight:700;font-size:15.5px;
   border:1px solid transparent;cursor:pointer;
   transition:transform .18s ease, box-shadow .25s ease;
 }
-.btn-p{background:var(--text);color:#0b0c10;box-shadow:0 6px 30px rgba(232,234,239,.13)}
+.btn-p{background:var(--accent);color:var(--accent-ink)}
 .btn-p:hover{transform:translateY(-2px)}
 .btn-s{color:var(--text);border-color:var(--border);background:var(--bg2)}
-.btn-s:hover{transform:translateY(-2px);border-color:#39404e}
+.btn-s:hover{transform:translateY(-2px);border-color:var(--line-3)}
 .cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:30px}
 
 /* ---------- フッタ ---------- */
 footer{padding:46px var(--edge);border-top:1px solid var(--border);color:var(--muted);font-size:13px;background:var(--panel)}
 .f-in{max-width:1320px;margin:0 auto;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center}
 footer .sp{margin-left:auto}
-footer a{color:#9aa5b8}
+footer a{color:var(--fg-1)}
 footer a:hover{color:var(--text)}
 @media(max-width:700px){
   /* 狭い画面では絞り込みを1行に畳んで横スクロールさせる。
@@ -377,7 +388,7 @@ footer a:hover{color:var(--text)}
  * ===================================================================== */
 var SITE_EN = {
   /* ---- ページの骨組み (ヘッダ・ヒーロー・案内・フッタ) ---- */
-  "ファズもコーラスもコンプも、中身をほどくと同じ部品の並びが何度も出てきます。 電圧を受け渡すだけの<b>バッファ</b>、波の頭を落とす<b>クリッパ</b>、時間をずらす<b>BBD</b>。 このページは、その<span class=\"hl\">型</span>を分類して並べたカタログです。それぞれの図には<span class=\"hl-b\">つまみが付いていて</span>、動かすと波形・伝達曲線・周波数特性がその場で追従します。":
+  "ファズもコーラスもコンプレッサーも、回路を見ていくと定番のブロックが何度も出てきます。信号をそのまま受け渡す<b>バッファ</b>、波形の上下を抑える<b>クリッパ</b>、音を遅らせる<b>BBD</b>などです。このページでは、そうした回路の<span class=\"hl\">型</span>を役割ごとにまとめました。各図には<span class=\"hl-b\">つまみが付いていて</span>、動かすと波形や伝達曲線、周波数特性がその場で変化します。":
     "Fuzz, chorus, compressor - unpick any of them and the same handful of building blocks keep turning up. The <b>buffer</b> that only hands a voltage on, the <b>clipper</b> that flattens the peaks, the <b>BBD</b> that shifts things in time. This page is a catalogue of those <span class=\"hl\">patterns</span>, sorted by what they do. Every figure has <span class=\"hl-b\">knobs on it</span>, and the waveform, transfer curve and frequency response follow as you move them.",
   "型・部品名で絞り込む":
     "Filter by pattern or part name",
@@ -397,37 +408,37 @@ var SITE_EN = {
     "/ Circuit patterns",
   "回路の型カタログ":
     "Pattern catalogue",
-  "エフェクターは、":
+  "エフェクターの回路は、":
     "An effects pedal is",
-  "型の組み合わせでできている。":
+  "定番の型の組み合わせ。":
     "a handful of patterns, combined.",
-  "回路図は概念を示すための最小構成です。実際に組むときの定数はプリセットを開いて確かめてください。":
+  "ここに載せている回路図は仕組みを分かりやすくするための最小構成です。実際に組むときの定数はプリセットを開いて確認してください。":
     "The schematics are stripped down to the idea. For the values you would actually build with, open the matching preset.",
   "すべて":
     "All",
-  "その言葉に当てはまる型がありません。カテゴリを「すべて」に戻すか、別の語で試してください。":
+  "該当する型が見つかりませんでした。カテゴリを「すべて」に戻すか、別のキーワードで試してください。":
     "Nothing matches that word. Set the category back to All, or try a different one.",
-  "この先の読み方":
+  "カタログの見方":
     "How to read what follows",
-  "まず1つ選んで、つまみを端まで振る":
+  "まずはつまみを端まで動かしてみる":
     "Pick one and run the knob to the end",
-  "中間の値より、端まで振ったときの方が何が起きているか分かります。歪みなら深さを最大に、フィルタなら遮断周波数を下限に。壊れないので遠慮なく。":
+  "中間の値より、端まで動かした方が変化がはっきり分かります。歪みなら深さを最大に、フィルタなら遮断周波数を下限にしてみてください。画面上なので壊れる心配はありません。":
     "The extremes tell you far more than the middle. Max out the drive; drop the cutoff to the bottom. Nothing here can break, so go ahead.",
-  "波形と倍音を一緒に見る":
+  "波形と倍音をセットで見る":
     "Read the waveform and the harmonics together",
-  "波の形が変わると倍音の並びも変わります。対称に潰すと奇数次だけ、非対称に潰すと偶数次が立つ — 「太い」「ざらつく」という言葉の正体はここにあります。":
+  "波形の形が変わると、倍音の構成も変わります。上下対称にクリップすると奇数次だけが増え、非対称だと偶数次も出てきます。「太い」「ざらつく」といった音の印象は、こうした倍音の違いから生まれます。":
     "Change the shape of the wave and the harmonics move with it. Squash it symmetrically and only odd harmonics appear; squash it lopsidedly and the even ones stand up - that is what \"fat\" and \"gritty\" actually are.",
   "Rosso で同じ回路を開く":
     "Open the same circuit in Rosso",
-  "カードの下に、対応するプリセットや部品を書いてあります。Rosso で開けば実際の定数入りの回路が出てくるので、そこから改造を始められます。":
+  "各カードの下に、対応するプリセットや部品を載せています。Rosso で開くと実際の定数が入った回路が出てくるので、そのまま改造のベースにできます。":
     "Each card names the preset or the parts that match it. Open it in Rosso and you get the circuit with real values in it, ready to modify.",
-  "次にやること":
+  "実際に組んでみる":
     "What to do next",
-  "型が分かったら、":
+  "仕組みが分かったら、":
     "Once you know the patterns,",
-  "あとは並べるだけ。":
+  "あとは組んで鳴らすだけ。":
     "the rest is arranging them.",
-  "Rosso は回路図を描くとその場で音が鳴るシミュレーターです。ここで見た型を並べて、部品1本の違いを耳で確かめられます。Windows / macOS ・ 無料。":
+  "Rosso は、回路図を描けばその場で音を鳴らせるシミュレーターです。ここで紹介した型を組み合わせて、部品1本の違いを耳で確かめられます。Windows / macOS 対応・無料。":
     "Rosso is a simulator that plays your schematic as you draw it. Lay out the patterns you saw here and hear what a single part changes. Windows / macOS, free.",
   "↓ ダウンロード":
     "↓ Download",
@@ -443,11 +454,11 @@ var SITE_EN = {
     "Report a bug",
   "© 2026 筑波音響":
     "© 2026 Tsukuba Onkyo",
-  "ボルテージフォロワ、負帰還、ダイオードクリップ、BBD、コーラス — エフェクターの回路はいくつかの「型」の組み合わせでできています。50の型を、つまみで動かせる図と一緒に並べたカタログ。":
+  "ボルテージフォロワ、負帰還、ダイオードクリップ、BBD、コーラスなど、エフェクターの回路は定番の「型」の組み合わせでできています。50の型を、つまみで動かせる図と一緒にまとめたカタログです。":
     "Voltage follower, negative feedback, diode clipping, BBD, chorus - every effects circuit is a handful of patterns combined. A catalogue of 50 of them, each with a figure you can drive with a knob.",
-  "エフェクターを作るための50の回路パターンを、つまみで動かせる図と一緒に並べたカタログ。":
+  "エフェクター自作でよく使う50の回路パターンを、つまみで動かせる図と一緒にまとめたカタログです。":
     "A catalogue of 50 circuit patterns for building your own effects, each with a figure you can drive with a knob.",
-  "Rosso — 回路図を描く。その場で音が鳴る。":
+  "Rosso — 回路図を描いたら、その場で音が鳴る。":
     "Rosso - draw the schematic, hear it immediately",
 
   /* ---- カテゴリ ---- */
@@ -455,49 +466,49 @@ var SITE_EN = {
     "Buffers & impedance",
   "バッファ系":
     "Buffers",
-  "信号を大きくしない代わりに、失わない。前後の相性を断ち切るための型。":
+  "音量は変えず、前後の回路同士が干渉しないように受け渡す型です。":
     "It does not make the signal bigger; it stops you losing it. The pattern for cutting one stage loose from the next.",
   "増幅・音量":
     "Amplification & level",
   "音量アップ系":
     "Level-up",
-  "信号を大きくする。どれだけ増やすかを決めているのは、たいてい負帰還。":
+  "信号を増幅する型です。どれくらい増幅するかは、多くの場合、負帰還で決まります。":
     "Make the signal bigger. What decides how much bigger is almost always negative feedback.",
   "歪み":
     "Distortion",
   "ディストーション系":
     "Distortion",
-  "波の頭を落として倍音を作る。落とし方の違いが、そのまま音色の違いになる。":
+  "波形の上下をクリップさせて倍音を作る型です。潰れ方の違いがそのまま歪みの音色になります。":
     "Flatten the peaks and you make harmonics. How you flatten them is the tone.",
   "フィルタ・トーン":
     "Filters & tone",
   "トーン系":
     "Tone",
-  "周波数ごとに通す量を変える。トーンつまみもワウも中身はこれ。":
+  "帯域ごとに通す量を変える型です。トーンつまみもワウペダルも基本は同じ仕組みです。":
     "Pass different amounts at different frequencies. A tone knob and a wah are both this.",
   "空間・変調":
     "Time & modulation",
   "空間系":
     "Time-based",
-  "時間をずらす、揺らす。BBD とオールパスが二大勢力。":
+  "信号を遅らせたり揺らしたりする型です。主に BBD とオールパスフィルタが使われます。":
     "Delay it, wobble it. The BBD and the all-pass are the two great families.",
   "ダイナミクス":
     "Dynamics",
   "コンプ系":
     "Compression",
-  "音量そのものを信号として扱い、増幅率を音量で動かす。":
+  "入力の音量を検出し、その大きさに応じてゲインを自動で変える型です。":
     "Treat level itself as a signal, and drive the gain with it.",
   "電源・バイアス":
     "Supply & bias",
   "土台系":
     "Foundations",
-  "動作点と電源。ここが決まっていないと、上の型は全部おかしくなる。":
+  "各回路が正しく動くための電源とバイアスの土台になる型です。":
     "Operating point and power. Get these wrong and every pattern above goes wrong with them.",
 
   /* ---- バッファ・インピーダンス ---- */
   "ボルテージフォロワ":
     "Voltage follower",
-  "出力を反転入力にそのまま戻したオペアンプ。増幅率はきっかり1倍で、入力インピーダンスは非常に高く、出力インピーダンスはほぼ0。<b>音を変えないための回路</b>です。ピックアップはコイルなので、ケーブルの容量と組んで共振点を作ります。ケーブルが長いほどその点が下がり、上が削れる。バッファを挟むと、後ろの長さがこの点に効かなくなります。":
+  "出力を反転入力にそのまま戻したオペアンプ回路です。増幅率はちょうど1倍で、入力インピーダンスは非常に高く、出力インピーダンスはほぼ0になります。<b>信号を変えずに受け渡すための回路</b>です。ピックアップはコイルなので、ケーブルの静電容量と組み合わさって共振点を作ります。ケーブルが長いほど共振点が下がって高域が落ちますが、バッファを挟むとその後ろのケーブル長の影響を受けなくなります。":
     "An op-amp with its output fed straight back to the inverting input. The gain is exactly one, the input impedance is very high and the output impedance is near zero - <b>a circuit whose whole job is to change nothing</b>. A pickup is a coil, so it forms a resonance with the capacitance of your cable; the longer the cable, the lower that peak sits and the more top you lose. Put a buffer in the way and the cable behind it stops mattering.",
   "ピックアップZ":
     "Pickup Z",
@@ -507,11 +518,11 @@ var SITE_EN = {
     "Straight in vs through a buffer",
   "共振 ":
     "resonance ",
-  "部品パレットの「オペアンプ」から TL072 を1個。反転入力と出力を線で結ぶだけです":
+  "部品パレットの「オペアンプ」から TL072 を1個置き、反転入力と出力を線で結ぶだけで組めます":
     "Take one TL072 from the Op-amps palette and draw a wire from the output back to the inverting input. That is the whole circuit",
   "エミッタフォロワ":
     "Emitter follower",
-  "トランジスタ1石のバッファ。コレクタを電源に、出力をエミッタから取ります。増幅率は0.98倍ほどで<b>電圧は増えませんが、電流を供給する力が桁違いに増えます</b>。出力インピーダンスはおよそ (電源側の抵抗 ÷ hFE)。":
+  "トランジスタ1個で作るバッファです。コレクタを電源につなぎ、エミッタから出力を取り出します。増幅率は0.98倍ほどで<b>電圧は増えませんが、電流を流す力は大きく増えます</b>。出力インピーダンスはおおよそ（電源側の抵抗 ÷ hFE）になります。":
     "A one-transistor buffer: collector to the supply, output taken from the emitter. The gain is about 0.98, so <b>the voltage does not grow, but the current it can deliver grows by orders of magnitude</b>. Output impedance is roughly (source resistance / hFE).",
   "次段の入力Z":
     "Next stage Z",
@@ -519,11 +530,11 @@ var SITE_EN = {
     "Level into the next stage",
   "出力Z ":
     "output Z ",
-  "「トランジスタ NPN(Si)」から1石。コレクタを +9V、エミッタに抵抗を1本置いて出力を取ります":
+  "「トランジスタ NPN(Si)」を1個置き、コレクタを +9V につないでエミッタ抵抗から出力を取ります":
     "One device from Transistors NPN (Si). Collector to +9V, one resistor on the emitter, output taken from there",
   "ソースフォロワ (JFET)":
     "Source follower (JFET)",
-  "JFET で組むバッファ。入力インピーダンスが1MΩ以上まで上げられるので、<b>ピックアップの共振の山を潰しません</b>。入力抵抗を下げると山が丸まり、あの「艶」が消えます。ファズフェイスが前段のバッファを嫌うのも、突き詰めればこの話です。":
+  "JFET を使ったバッファです。入力インピーダンスを1MΩ以上にできるため、<b>ピックアップの共振ピークを保ったまま受けられます</b>。入力抵抗を下げるとピークがなだらかになり、高域の張りが落ちます。ファズフェイスが前段のバッファと相性が悪いと言われるのも、このインピーダンスの関係によるものです。":
     "A buffer built from a JFET. The input impedance can be pushed past 1MΩ, so <b>it leaves the peak of the pickup resonance intact</b>. Lower the input resistance and the peak rounds off - and that particular sparkle goes with it. The reason a Fuzz Face resents a buffer in front of it comes down to the same story.",
   "入力インピーダンス":
     "Input impedance",
@@ -535,7 +546,7 @@ var SITE_EN = {
     "The preset \"JFET booster (2SK117)\" is this pattern. Change Rg from 1MΩ to 220kΩ and listen to the difference",
   "トゥルーバイパスの落とし穴":
     "The catch with true bypass",
-  "トゥルーバイパスは<b>そのペダル単体では</b>音を変えません。しかし切れているだけなので、ケーブルの容量は素通しで積み上がります。台数が増えるほど高域が減る。ボードの先頭にバッファを1個置くと、その後ろの長さが効かなくなります。":
+  "トゥルーバイパスは<b>そのペダル単体では</b>音に影響しません。ただ、オフのあいだはケーブルがそのまま直列につながるため、つなぐ台数が増えるほど静電容量が積み上がって高域が落ちます。ボードの先頭にバッファを1つ置いておくと、その後ろのケーブル長の影響を抑えられます。":
     "True bypass changes nothing <b>about that one pedal</b>. But because it is only a break in the wire, cable capacitance piles up unopposed: the more pedals in the chain, the less top end survives. One buffer at the front of the board and the length behind it stops counting.",
   "直列の台数":
     "Pedals in the chain",
@@ -553,7 +564,7 @@ var SITE_EN = {
   /* ---- 増幅・音量 ---- */
   "負帰還":
     "Negative feedback",
-  "出力の一部を入力に引き算で戻す。これだけで、素子のばらつきも歪みも<b>帰還量ぶん割り算される</b>。オペアンプの増幅率が抵抗2本で決まるのはこの効果です。裏返せば、帰還を減らすほど素子の個性がそのまま音に出ます。":
+  "出力の一部を逆相にして入力へ戻す仕組みです。これだけで素子のばらつきや歪みが<b>帰還量の分だけ抑えられます</b>。オペアンプの増幅率が抵抗2本の比で決まるのもこの働きによるものです。逆に帰還を減らすほど、素子本来のクセが音に出やすくなります。":
     "Subtract part of the output back into the input. That alone <b>divides both the spread between devices and the distortion</b> by the amount you fed back. It is why an op-amp's gain is set by two resistors. Turn it around: the less feedback there is, the more of the device's own character reaches the sound.",
   "帰還量":
     "Feedback amount",
@@ -567,7 +578,7 @@ var SITE_EN = {
     "Move the feedback resistor in the preset \"Low-gain distortion (4558 + diode clipping)\" and this curve moves with it",
   "非反転増幅":
     "Non-inverting amp",
-  "オペアンプの + に入れて、− を抵抗2本で分圧する。増幅率は <code>1 + Rf/Rg</code> で、<b>1倍を下回れません</b>。ブースターやオーバードライブの入口はほぼこの形です。電源電圧を超えたところで頭打ちになります。":
+  "オペアンプの + 入力に信号を入れ、− 側を抵抗2本で分圧する回路です。増幅率は <code>1 + Rf/Rg</code> となり、<b>1倍より小さくはできません</b>。ブースターやオーバードライブの初段でよく使われ、振幅が電源電圧を超えると頭打ちになります。":
     "Signal into the + input, the − input set by a two-resistor divider. The gain is <code>1 + Rf/Rg</code>, and <b>it can never go below one</b>. Boosters and overdrives almost all start like this. It stops dead where the supply rail is.",
   "増幅率":
     "Gain",
@@ -577,11 +588,11 @@ var SITE_EN = {
     "headroom ",
   "電源で頭打ち":
     "clipping on the rail",
-  "「オペアンプ」から JRC4558D。Rf と Rg を置いて、Rf をポテンショメータにするとブースターになります":
+  "「オペアンプ」から JRC4558D を選び、Rf と Rg を配置します。Rf をポテンショメータにするとブースターになります":
     "A JRC4558D from Op-amps. Add Rf and Rg; make Rf a potentiometer and you have a booster",
   "反転増幅":
     "Inverting amp",
-  "− 側に入れて + を基準電圧に落とす形。増幅率は <code>−Rf/Rin</code> で、<b>1倍未満にもできます</b>。入力を何本も並べればそのままミキサーになるので、原音混ぜ・ドライブレンドはこの型で作ります。位相は反転しますが、単体では聴き分けられません。":
+  "− 入力に信号を入れ、+ 側を基準電圧につなぐ回路です。増幅率は <code>−Rf/Rin</code> で、<b>1倍未満に減衰させることもできます</b>。入力抵抗を複数並べればそのままミキサーになるため、原音ブレンドの回路によく使われます。位相は反転しますが、単体では聴き分けられません。":
     "Signal into the − input, with + tied to the reference voltage. The gain is <code>−Rf/Rin</code>, and <b>it can be less than one</b>. Add more input resistors and it becomes a mixer, which is how dry blends and drive blends are built. The phase inverts, but on its own that is not something you can hear.",
   "入力 と 出力 (位相が反転)":
     "Input and output (phase inverted)",
@@ -591,7 +602,7 @@ var SITE_EN = {
     "Add a second input resistor with another signal on it and you have a mixer",
   "共通エミッタ増幅":
     "Common emitter amp",
-  "トランジスタ増幅の基本形。増幅率はおおよそ <code>Rc/Re</code>。<b>動作点をどこに置くかで、潰れ方が上下どちらに偏るかが決まります</b>。電源の真ん中に置けば対称、上下にずらせば片側だけ先に潰れて偶数次倍音が出ます。":
+  "トランジスタ増幅の基本となる回路です。増幅率はおおよそ <code>Rc/Re</code> で決まり、<b>動作点の位置によって上下どちら側が先にクリップするかが変わります</b>。電源電圧の中央に置けば上下対称に、上下にずらせば片側だけ先にクリップして偶数次倍音が増えます。":
     "The basic transistor gain stage. Gain is roughly <code>Rc/Re</code>. <b>Where you put the operating point decides which half of the wave flattens first</b>. Sit it in the middle of the supply and it clips symmetrically; move it and one side goes first, producing even harmonics.",
   "動作点":
     "Operating point",
@@ -607,19 +618,19 @@ var SITE_EN = {
     "The first stage of the preset \"Fuzz Face (Ge AC127 ×2)\" is this pattern. Move the bias resistor and the clipping goes lopsided",
   "クリーンブースト":
     "Clean boost",
-  "歪ませずに音量だけ上げる型。自分では歪まないのに<b>次の段を歪ませる</b>ので、アンプの前に置くと結果的に歪みます。ブースターが「音が太くなる」と言われるのは、たいてい次の段の話です。":
+  "本体は歪ませず、音量だけを素直に持ち上げる回路です。自分自身はクリーンなまま<b>後段の回路やアンプを強くドライブする</b>ため、アンプの前につなぐと結果として歪みが増えます。ブースターで「音が太くなる」と言われるのは、たいてい後段の振る舞いが変わるためです。":
     "The pattern that raises level without distorting. It does not distort itself, but <b>it makes the next stage distort</b>, so in front of an amp it ends up sounding dirty anyway. When people say a booster \"thickens\" the tone, they are usually describing the next stage.",
   "ブースト量":
     "Boost",
   "次段に入った後の波形":
     "Waveform after the next stage",
-  "プリセット「JFETブースター (2SK117)」。後ろにオーバードライブを足すと効きが分かります":
+  "プリセット「JFETブースター (2SK117)」の後ろにオーバードライブをつなぐと、ブーストの効き方がよく分かります":
     "The preset \"JFET booster (2SK117)\". Put an overdrive after it and the effect becomes obvious",
 
   /* ---- 歪み ---- */
   "対GNDクリップ":
     "Clipping to ground",
-  "直列抵抗の先に、逆向きに並べたダイオードを2本 GND へ落とすだけ。順方向電圧を超えた部分が<b>そこで頭打ち</b>になります。ディストーション+ や RAT の歪みはこの形。ダイオードを直列に増やすと頭打ちの高さが上がり、潰れ方が緩くなります。":
+  "直列抵抗の先に、向きを逆にしたダイオード2本を GND へつなぐシンプルな構成です。順方向電圧を超えた部分で<b>波形が頭打ち</b>になります。Distortion+ や RAT の歪みがこの方式です。ダイオードを直列に増やすとクリップする電圧が上がり、潰れ方も穏やかになります。":
     "A series resistor and two back-to-back diodes to ground. Anything past the forward voltage <b>stops there</b>. The Distortion+ and the RAT clip this way. Stack diodes in series and the ceiling rises, which softens how it flattens.",
   "入力レベル":
     "Input level",
@@ -629,7 +640,7 @@ var SITE_EN = {
     "The preset \"Low-gain distortion (4558 + diode clipping)\". Swap a 1N4148 for a 1N34A and the ceiling changes",
   "帰還路クリップ":
     "Clipping in the feedback loop",
-  "オペアンプの帰還抵抗に並列でダイオードを入れる形。増幅した分だけが頭打ちになり、<b>1倍ぶんの原音は常に素通しで残ります</b>。だから完全な板にはならず、角も丸い。チューブスクリーマー系の「潰れきらない」感じの出どころです。":
+  "オペアンプの帰還抵抗と並列にダイオードを入れる構成です。増幅された成分だけがクリップし、<b>1倍分の原音はそのまま残ります</b>。そのため波形が完全に平らにならず、角も丸くなります。チューブスクリーマー系の「芯が残る」歪みはこの仕組みによるものです。":
     "Diodes across the op-amp's feedback resistor. Only the amplified part gets clipped, so <b>a unity-gain copy of the dry signal always passes through</b>. It never becomes a flat plank, and the corners stay rounded. That is where the \"never quite squashed\" character of Tube Screamer types comes from.",
   "ドライブ (Rf/Rg)":
     "Drive (Rf/Rg)",
@@ -639,7 +650,7 @@ var SITE_EN = {
     "Take the diodes in the preset \"Low-gain distortion (4558 + diode clipping)\" and move them across the feedback resistor",
   "非対称クリップ":
     "Asymmetric clipping",
-  "片側だけダイオードを1本増やす。上下で頭打ちの高さが変わるので、波形が上下対称でなくなり、<b>偶数次の倍音が立ちます</b>。奇数次だけの対称クリップは硬く、偶数次が混ざると「太い」と感じる — その違いが棒グラフでそのまま見えます。":
+  "片側だけダイオードを1本増やした構成です。上下でクリップする高さが変わって波形が非対称になり、<b>偶数次の倍音が増えます</b>。奇数次だけの対称クリップは硬めの音になり、偶数次が混ざると太く感じられます。その違いを棒グラフで確認できます。":
     "Add one extra diode on one side only. The two ceilings differ, the wave stops being symmetrical, and <b>even harmonics appear</b>. Symmetrical clipping gives odd harmonics only and sounds hard; mix in even ones and it reads as \"fat\" - and the bar chart shows exactly that.",
   "逆側の本数":
     "Diodes on the other side",
@@ -649,7 +660,7 @@ var SITE_EN = {
     "Mix a Diode (Si) on one side with a Diode (germanium) on the other and it goes further off-centre",
   "2石ファズ (帰還バイアス)":
     "Two-transistor fuzz (bias by feedback)",
-  "2石を直結し、2段目のエミッタから1段目のベースへ抵抗で戻してバイアスを決める形。<b>動作点が信号自身で揺すられる</b>ので、素直な伝達曲線になりません。バイアスを浅くすると音の減衰がぶつ切りになり、いわゆる「ゲートっぽい」ファズになります。":
+  "トランジスタ2個を直結し、2段目のエミッタから1段目のベースへ抵抗で帰還をかけてバイアスを決める回路です。<b>入力信号によって動作点自体が揺れる</b>ため、独特の非線形な歪み方になります。バイアスを浅くすると音の減衰が途中で途切れ、ゲートがかかったようなファズサウンドになります。":
     "Two directly coupled stages, with a resistor from the second emitter back to the first base setting the bias. <b>The operating point is shaken by the signal itself</b>, so there is no tidy transfer curve. Starve the bias and the decay chops itself off - the \"gated\" fuzz everyone knows.",
   "ファズ量":
     "Fuzz",
@@ -663,7 +674,7 @@ var SITE_EN = {
     "The preset \"Fuzz Face (Ge AC127 ×2)\". Touch the bias resistor and this asymmetry moves with it",
   "真空管のソフトクリップ":
     "Triode soft clipping",
-  "三極管のプレート電流は格子電圧の <code>3/2</code> 乗に比例します。この曲がった特性そのものが歪みで、<b>上下で潰れ方が違います</b>。振幅が大きくなると格子が電流を引き始めて上側が急に頭打ちになり、下側は電流が0になって伸び切る。偶数次が多いのはこの非対称のためです。":
+  "三極管のプレート電流はグリッド電圧の <code>3/2</code> 乗に比例します。この曲がった特性そのものが歪みを生み、<b>上下でクリップの仕方が変わります</b>。振幅が大きくなるとグリッド電流が流れて上側が急に頭打ちになり、下側は電流が0に達してなだらかに止まります。偶数次倍音が多いのはこの非対称性によるものです。":
     "Plate current in a triode follows the grid voltage to the power of <code>3/2</code>. That bend is the distortion, and <b>the two halves flatten differently</b>. Push the level and the grid starts drawing current, so the top stops abruptly, while the bottom runs into zero current and stretches out. The strong even harmonics come from exactly this asymmetry.",
   "格子バイアス":
     "Grid bias",
@@ -673,7 +684,7 @@ var SITE_EN = {
     "The presets \"12AX7 tube preamp\" and \"Marshall 1959-style preamp\". The cathode resistor moves the bias",
   "CMOSインバータ歪み":
     "CMOS inverter distortion",
-  "ロジック用のインバータを、帰還抵抗でアナログ増幅器として使う型。増幅率が非常に高く、しきい値をまたいだ瞬間に飛ぶので、<b>ほぼ矩形波まで潰れます</b>。電源電圧がそのまま頭打ちの高さなので、電圧を下げると歪みの性格が変わります。":
+  "デジタル回路用のインバータに帰還抵抗を付け、アナログ増幅器として使う回路です。ゲインが非常に高く、しきい値をまたぐと一気に振り切れるため、<b>ほぼ矩形波に近い形まで潰れます</b>。クリップする高さが電源電圧で決まるので、電圧を下げると歪みのキャラクターも変わります。":
     "A logic inverter pressed into service as an analogue amplifier by a feedback resistor. The gain is enormous and it jumps the moment the threshold is crossed, so <b>it flattens almost into a square wave</b>. The supply voltage is the ceiling, so dropping the voltage changes the character of the distortion.",
   "開ループ増幅率":
     "Open-loop gain",
@@ -683,7 +694,7 @@ var SITE_EN = {
     "CD4049UBE lives in CMOS logic (for distortion). Try dropping the supply from 9V to 4.5V",
   "オクターブファズ (全波整流)":
     "Octave fuzz (full-wave rectifier)",
-  "波形の下半分を折り返して上に重ねる。1周期の中に山が2つできるので、<b>1オクターブ上の成分が生まれます</b>。トランスのセンタータップと2本のダイオードで作るのが古典。原音と混ぜる量で「オクターブが乗る」感じの強さが決まります。":
+  "波形の下半分を上に折り返す回路です。1周期の中に山が2つ並ぶため、<b>1オクターブ上の倍音が生まれます</b>。センタータップ付きトランスとダイオード2本で作るのが定番の構成で、原音との混ぜ具合によってオクターブ感の強さが変わります。":
     "Fold the bottom half of the wave up onto the top. One cycle now has two peaks, so <b>a component one octave up appears</b>. The classic build is a centre-tapped transformer and two diodes. How much dry signal you mix back sets how strongly the octave sits on top.",
   "原音とのブレンド":
     "Octave / dry blend",
@@ -697,7 +708,7 @@ var SITE_EN = {
   /* ---- フィルタ・トーン ---- */
   "RCローパス":
     "RC low-pass",
-  "抵抗1本とコンデンサ1本。<code>fc = 1/(2πRC)</code> より上を、1オクターブごとに6dB ずつ落とします。トーンつまみのいちばん素朴な形で、歪みの後ろに置くと角が取れます。<b>急峻には切れません</b> — それがこの型の穏やかさの正体です。":
+  "抵抗1本とコンデンサ1本で作る基本的なフィルタです。<code>fc = 1/(2πRC)</code> より高い帯域を1オクターブあたり6dBずつゆるやかに落とします。トーンつまみとして最もシンプルな形で、歪みの後ろに入れると高域の角が取れます。<b>急には切れない</b>ため、自然な効き方になります。":
     "One resistor and one capacitor. Everything above <code>fc = 1/(2πRC)</code> falls by 6dB per octave. It is the plainest form of a tone knob, and after a distortion it takes the edge off. <b>It cannot cut steeply</b> - which is precisely why it sounds gentle.",
   "遮断周波数":
     "Cutoff",
@@ -707,7 +718,7 @@ var SITE_EN = {
     "The preset \"RC low-pass filter (intro)\" is exactly this pattern",
   "カップリングコンデンサ (ハイパス)":
     "Coupling capacitor (high-pass)",
-  "段と段の間に入るコンデンサ。直流を止めて次段のバイアスを守るのが本業ですが、<b>同時に必ずハイパスフィルタになります</b>。容量を小さくすると低音が削れて歪みが締まり、大きくすると膨らんでブーミーになる。エフェクター改造でいちばん効く1本です。":
+  "回路の段と段の間に入れるコンデンサです。直流を遮断して次段のバイアスを守るのが本来の役割ですが、<b>同時にハイパスフィルタとしても働きます</b>。容量を小さくすると低音がすっきりして歪みが締まり、大きくすると低音が増えて太くなります。エフェクター改造で特に変化が分かりやすい部品です。":
     "The capacitor between two stages. Its day job is blocking DC so the next stage keeps its bias, but <b>it is always a high-pass filter as well</b>. Make it smaller and the bass thins out and the distortion tightens; make it bigger and it swells and goes boomy. It is the single most effective part to change when modifying a pedal.",
   "容量":
     "Value",
@@ -717,7 +728,7 @@ var SITE_EN = {
     "In any preset, changing the input capacitor from 0.1µF to 0.01µF tightens the low end",
   "トーンスタック (FMV型)":
     "Tone stack (FMV type)",
-  "ローパス・バンドパス・ハイパスの3経路を足し合わせる、アンプの標準的なトーン回路。<b>つまみを全部12時にしても平らになりません</b> — 中域が凹んだ、いわゆるドンシャリがこの回路の素の顔です。Marshall の音の半分はこの凹みでできています。":
+  "ローパス・バンドパス・ハイパスの3経路を組み合わせた、ギターアンプ定番のトーン回路です。<b>つまみをすべて12時にしてもフラットにはならず</b>、中域が少し凹んだ特性になります。Marshall らしい抜けの良い音も、この中域のカーブが大きく効いています。":
     "The standard amp tone network: a low-pass, a band-pass and a high-pass path summed together. <b>Setting every knob to noon does not give you a flat response</b> - the scooped midrange is this circuit's resting face. Half of the Marshall sound is that dip.",
   "周波数特性":
     "Frequency response",
@@ -727,15 +738,15 @@ var SITE_EN = {
     "The preset \"Marshall 1959-style preamp (12AX7×3 + tone stack)\" carries the real component values",
   "ブレンド型トーン (Big Muff)":
     "Blend tone control (Big Muff)",
-  "ローパスした信号とハイパスした信号を、ポットで<b>混ぜる比率だけ</b>変える回路。つまみの中央で両方が中途半端に打ち消し合い、中域に谷ができます。片側に振り切ると谷が消えて、素直なローパス／ハイパスになります。":
+  "ローパスとハイパスの2つの出力を、ポット1つで<b>混ぜる比率だけ</b>変えるトーン回路です。つまみを中央にすると両方の帯域が重なり合って中域が凹みますが、左右どちらかに振り切ると素直なローパス／ハイパスとして働きます。":
     "A low-passed copy and a high-passed copy, with the pot changing <b>only the ratio between them</b>. At the centre the two partly cancel and a dip opens up in the midrange. Run it to either end and the dip disappears, leaving a plain low-pass or high-pass.",
   "谷はほぼ無い":
     "almost no dip",
-  "コンデンサ1個と抵抗1個とポット1個。Rosso なら3部品で組めます":
+  "コンデンサ・抵抗・ポット各1個の計3部品で組めます":
     "One capacitor, one resistor and one pot - three parts in Rosso",
   "ワウ (可変バンドパス)":
     "Wah (swept band-pass)",
-  "インダクタとコンデンサで作った共振点を、ペダルで<b>周波数ごと移動させる</b>型。山が高い(Qが高い)ほど「クワッ」と鳴き、低いと単なるトーン変化になります。オートワウは、この位置を足ではなく入力の音量で動かしているだけです。":
+  "インダクタとコンデンサで作った共振ピークを、ペダル操作で<b>周波数軸に沿って動かす</b>回路です。ピークが鋭い（Qが高い）ほどワウらしい「クワッ」という鳴きになり、低いと穏やかなトーン変化になります。オートワウは、このピーク位置を足ではなく入力音量で動かしています。":
     "An inductor and a capacitor make a resonant peak, and the pedal <b>moves the whole peak in frequency</b>. The taller the peak (the higher the Q) the more it quacks; lower it and you just get a tone change. An auto-wah is the same thing with the input level moving the peak instead of your foot.",
   "ペダル位置":
     "Pedal position",
@@ -749,7 +760,7 @@ var SITE_EN = {
     "An inductor from Passive parts plus an Optocoupler / CdS cell gives you an auto-wah",
   "サレンキー (アクティブ2次)":
     "Sallen-Key (active 2nd order)",
-  "オペアンプ1個で2次のフィルタを作る型。減衰は<b>1オクターブあたり12dB</b>と急で、Q を上げると遮断点に山が立ちます。シンセの VCF やアンプシミュレータのスピーカー模擬など、「はっきり切りたい」ところに使います。":
+  "オペアンプ1個で作る2次のアクティブフィルタです。減衰が<b>1オクターブあたり12dB</b>と急で、Q を上げると遮断周波数付近にピークが立ちます。シンセサイザーの VCF やキャビネット模擬など、帯域をしっかり切りたい場面で使われます。":
     "A second-order filter from a single op-amp. It falls at <b>12dB per octave</b>, and raising Q puts a peak right at the corner. Used wherever you need to cut decisively - synth VCFs, speaker simulation in amp models.",
   "Q (共振)":
     "Q (resonance)",
@@ -757,7 +768,7 @@ var SITE_EN = {
     "The preset \"OTA low-pass filter (synth VCF / LM13700)\". Push Q far enough and it self-oscillates",
   "歪みの後のローパス":
     "Low-pass after the distortion",
-  "クリップは高い倍音まで一気に作ります。そのままだと耳に刺さるので、<b>歪ませた直後に落とす</b>のが定石。ファズやディストーションのトーンつまみが「効く」のは、削っている対象が原音ではなく自分で作った倍音だからです。":
+  "波形をクリップさせると高い倍音が一気に増えます。そのままだと耳に刺さるため、<b>歪ませた直後に高域を落とす</b>のが定石です。ファズやディストーションのトーンつまみがはっきり効くのは、原音ではなく歪みで作った倍音を調整しているためです。":
     "Clipping generates harmonics right up to the top in one go. Left alone it stabs at your ears, so <b>cutting immediately after the clipper</b> is the standard move. A fuzz or distortion tone knob feels so effective because what it is removing is not the original signal but harmonics the pedal made itself.",
   "歪みの深さ":
     "Distortion depth",
@@ -773,7 +784,7 @@ var SITE_EN = {
   /* ---- 空間・変調 ---- */
   "BBD (バケツリレー素子)":
     "BBD (bucket-brigade device)",
-  "コンデンサを何百段も並べ、クロックごとに電荷を隣へ受け渡す遅延素子。<b>遅延時間はクロック周波数で決まります</b>。クロックを下げれば長く遅れますが、同時に標本化も粗くなって高域が落ち、折り返しノイズが出る。この「下げると曇る」性質が、BBD の音そのものです。":
+  "多数のコンデンサを並べ、クロックに合わせて電荷を次々へ送るアナログ遅延素子です。<b>遅延時間はクロック周波数で決まります</b>。クロックを下げるほど長く遅らせられますが、サンプリングが粗くなって高域が落ち、折り返しノイズも出やすくなります。この「遅くするほど少し曇る」質感が BBD ならではの音につながります。":
     "Hundreds of capacitors in a row, handing their charge to the next one on every clock. <b>The delay time is set by the clock frequency</b>. Slow the clock and the delay gets longer, but the sampling gets coarser too: the top end falls away and aliasing appears. That \"darker as it gets longer\" behaviour is the sound of a BBD.",
   "クロック":
     "Clock",
@@ -783,11 +794,11 @@ var SITE_EN = {
     "delay ",
   "上限 ":
     "ceiling ",
-  "「BBD素子」に MN3007 / MN3005 / MN3207 があります。クロックドライバは MN3101":
+  "「BBD素子」には MN3007 / MN3005 / MN3207、クロックドライバには MN3101 が入っています":
     "BBD devices holds MN3007 / MN3005 / MN3207. The clock driver is the MN3101",
   "コーラス":
     "Chorus",
-  "短い遅延(15〜30ms)を LFO でゆっくり伸縮させ、原音と混ぜる型。混ぜた瞬間に<b>櫛状の谷</b>ができ、それが遅延と一緒に動くので音が揺れて広がります。遅延そのものにはドップラーで軽い音程のずれも乗り、これが「厚み」の正体です。":
+  "15〜30ms ほどの短い遅延を LFO でゆっくり伸縮させ、原音と混ぜる回路です。混ぜ合わせることで周波数特性に<b>櫛状の谷</b>ができ、それが揺れ動くことで広がりのある音になります。さらに遅延時間が動くことでわずかなピッチの揺れも生じ、音に厚みが出ます。":
     "A short delay (15-30ms) stretched slowly by an LFO and mixed back with the dry signal. The moment you mix them a <b>comb of notches</b> appears, and it moves with the delay, so the sound shifts and widens. The delay itself also bends the pitch slightly, Doppler-style - that is where the thickness comes from.",
   "原音と混ぜてできる櫛の谷":
     "The comb you get by mixing with the dry signal",
@@ -795,7 +806,7 @@ var SITE_EN = {
     "The presets \"BBD chorus (MN3007 + LFO)\" and \"CE-1-style chorus ensemble (MN3002)\"",
   "フランジャー":
     "Flanger",
-  "コーラスより短い遅延(0.5〜5ms)を使い、さらに<b>出力を入口へ戻します</b>。帰還があるぶん谷が深く鋭くなり、山も立つ。ジェット機が通り過ぎるような音になるのは、この鋭い櫛が周波数軸を上下に走るからです。":
+  "コーラスよりさらに短い遅延（0.5〜5ms）を使い、<b>出力を再び入力へ戻す（フィードバックする）</b>回路です。帰還をかけることで櫛の谷が深く鋭くなり、ピークもはっきり立ちます。この鋭いピークと谷が周波数軸を上下することで、ジェット機のような独特のうねりが生まれます。":
     "A shorter delay than a chorus (0.5-5ms), and this time <b>the output is fed back to the input</b>. The feedback makes the notches deeper and sharper and raises the peaks. It sounds like a jet passing overhead because that sharp comb is running up and down the frequency axis.",
   "帰還で鋭くなった櫛":
     "Comb sharpened by feedback",
@@ -803,7 +814,7 @@ var SITE_EN = {
     "Build a short delay from BBD devices plus Delay ICs, then send the output back to the input through one resistor",
   "ビブラート":
     "Vibrato",
-  "コーラスから<b>原音を抜いたもの</b>。混ぜないので櫛の谷はできず、代わりに遅延が伸縮するぶんの音程の揺れだけが残ります。同じ回路でも原音を混ぜるかどうかで、コーラスにもビブラートにもなる — その分かれ目がこの型です。":
+  "コーラス回路から<b>原音を抜いた構成</b>です。原音と混ぜないため櫛状の谷はできず、遅延が伸び縮みすることによるピッチの揺れだけが出力されます。同じ回路でも、原音を混ぜればコーラス、混ぜなければビブラートになります。":
     "A chorus <b>with the dry signal removed</b>. Nothing is mixed, so there is no comb - only the pitch wobble that the stretching delay produces. The same circuit is a chorus or a vibrato depending on whether the dry path is there. That fork is this pattern.",
   "音程だけが揺れる":
     "Only the pitch moves",
@@ -813,7 +824,7 @@ var SITE_EN = {
     "The preset \"Vibrato (VB-2 style, MN3007)\" is this pattern",
   "フェイザー (オールパス)":
     "Phaser (all-pass)",
-  "振幅は変えずに<b>位相だけをずらす</b>オールパス段を何段も重ね、最後に原音と足す。位相が180°ずれた周波数で打ち消し合って谷ができます。<b>段数の半分だけ谷ができる</b>ので、2段なら1つ、4段なら2つ。段数が多いほど「うねり」が濃くなります。":
+  "音量は変えずに<b>位相だけをずらす</b>オールパスフィルタを複数段つなぎ、最後に原音と足し合わせる回路です。位相が180°ずれた周波数で打ち消し合って谷ができます。<b>段数の半分だけ谷ができる</b>ため、2段なら1つ、4段なら2つとなり、段数が増えるほど深いうねりになります。":
     "Stack all-pass stages that <b>shift only the phase</b>, leaving the amplitude alone, then add the dry signal back at the end. Wherever the phase has turned 180° the two cancel and a notch opens. <b>You get half as many notches as stages</b>: two stages, one notch; four stages, two. More stages, thicker swirl.",
   "段数":
     "Stages",
@@ -825,7 +836,7 @@ var SITE_EN = {
     "Make a voltage-controlled resistance from J-FETs or OTAs and use it as the all-pass stage resistor",
   "トレモロ":
     "Tremolo",
-  "音量そのものを LFO で上下させる、いちばん素朴な変調。<b>周波数も位相もいじりません</b>。光る素子と CdS セルで抵抗を揺らす方式は角が丸く、トランジスタで直接切る方式は角が立つ — 波形の形がそのまま揺れ方の印象になります。":
+  "音量そのものを LFO で周期的に上下させるシンプルな変調回路です。<b>周波数や位相は変えません</b>。発光素子と CdS セルで抵抗値を変える方式はなめらかに揺れ、トランジスタで直接オン・オフする方式は歯切れよく切れます。LFO 波形の形がそのまま揺れ方に表れます。":
     "The plainest modulation there is: an LFO moving the level up and down. <b>Nothing touches frequency or phase.</b> A lamp and a CdS cell wobbling a resistance gives rounded corners; a transistor chopping it directly gives sharp ones - the shape of the LFO wave is the character of the wobble.",
   "角を立てる":
     "Sharpen the corners",
@@ -837,7 +848,7 @@ var SITE_EN = {
     "Pick a Vactrol from Optocouplers / CdS and drive its lamp from an LFO",
   "ディレイ (帰還付き)":
     "Delay (with feedback)",
-  "遅らせた音を原音に足し、その一部をもう一度入口へ戻す。<b>戻す量が繰り返しの回数を決めます</b>。1.0 を超えると減らずに増え続けて発振します。BBD やアナログ IC では戻すたびに高域が落ちるので、繰り返すほど遠くなっていきます。":
+  "遅らせた音を原音に足しつつ、その一部を再び入力へ戻す回路です。<b>戻す量（フィードバック）で繰り返しの回数が決まり</b>、1.0 を超えると音が減衰せず発振します。BBD やアナログ IC を使ったディレイでは、繰り返すたびに高域が少しずつ落ちて音が奥へ引いていきます。":
     "Add the delayed signal to the dry one, then send part of it round again. <b>How much you send back sets the number of repeats.</b> Past 1.0 it stops decaying and runs away into oscillation. BBDs and analogue delay ICs lose top end on every pass, so the repeats recede into the distance.",
   "遅延時間":
     "Delay time",
@@ -851,11 +862,11 @@ var SITE_EN = {
     "audible repeats ",
   " 回":
     "",
-  "「ディレイIC」に PT2399。BBD で組むなら MN3005 とクロックドライバの組み合わせです":
+  "「ディレイIC」の PT2399、または BBD で組むなら MN3005 とクロックドライバの組み合わせが使えます":
     "Delay ICs holds the PT2399. To build it from a BBD, pair an MN3005 with a clock driver",
   "リングモジュレータ":
     "Ring modulator",
-  "入力に別の発振波形を<b>掛け算</b>する。出てくるのは元の音でも搬送波でもなく、その和と差の周波数だけ。倍音の関係が壊れるので音程感が消え、金属的・鐘のような音になります。ダイオード4本とトランス2個で作れます。":
+  "入力信号と別の発振波形を<b>掛け合わせる</b>回路です。出力には元の音も発振音もそのままは出ず、両者の和と差の周波数だけが現れます。倍音の整数比が崩れるため音程感が薄れ、鐘のような金属的な響きになります。ダイオード4本とトランス2個でも組めます。":
     "<b>Multiply</b> the input by another oscillator. What comes out is neither the original note nor the carrier, but only their sum and difference. The harmonic relationships break, so the sense of pitch disappears and it turns metallic, bell-like. Four diodes and two transformers will do it.",
   "搬送波":
     "Carrier",
@@ -869,7 +880,7 @@ var SITE_EN = {
   /* ---- ダイナミクス ---- */
   "コンプレッサー":
     "Compressor",
-  "入力の音量を検出し、その値で増幅率を下げる。しきい値より上を <code>1/レシオ</code> に圧縮するので、<b>大きい音だけが抑えられ、小さい音との差が縮みます</b>。結果として減衰が伸びる — サステインが増えて聴こえるのは、音が大きくなったからではありません。":
+  "入力の音量を検出し、その大きさに応じてゲインを下げる回路です。しきい値を超えた分を <code>1/レシオ</code> に圧縮するため、<b>大きい音だけが抑えられて小さい音との音量差が縮まります</b>。その結果として音が長く伸びるように聴こえます。":
     "Detect the input level and use it to pull the gain down. Everything above the threshold is squeezed by <code>1/ratio</code>, so <b>only the loud part is held back and the gap to the quiet part closes</b>. The decay stretches as a result - when sustain seems to increase, it is not because anything got louder.",
   "しきい値":
     "Threshold",
@@ -885,7 +896,7 @@ var SITE_EN = {
     "NE570 and SSM2164 live in Compander / VCA; the LM13700 is in OTAs",
   "エンベロープ検出":
     "Envelope follower",
-  "信号を整流してコンデンサで平滑し、<b>音量を直流電圧に変える</b>回路。コンプもオートワウもノイズゲートも、入口はこれです。充電の速さがアタック、放電の速さがリリース。速すぎると波形に追従して歪み、遅すぎると効き始めが間に合いません。":
+  "信号を整流してコンデンサでならし、<b>音量の変化を直流電圧に変換する</b>回路です。コンプレッサーやオートワウ、ノイズゲートの制御段に使われます。充電の速さがアタック、放電の速さがリリースになり、速すぎると波形自体に追従して歪み、遅すぎると反応が遅れます。":
     "Rectify the signal and smooth it with a capacitor to <b>turn level into a DC voltage</b>. Compressors, auto-wahs and noise gates all start here. How fast it charges is the attack; how fast it discharges is the release. Too fast and it follows the waveform itself and distorts; too slow and it arrives late.",
   "アタック":
     "Attack",
@@ -895,7 +906,7 @@ var SITE_EN = {
     "One diode and one capacitor. Feed it into an Optocoupler / CdS cell and you have an auto-wah",
   "ノイズゲート":
     "Noise gate",
-  "エンベロープがしきい値を下回ったら音を切る。ハイゲインのノイズを黙らせる代わりに、<b>減衰の尻尾も一緒に切ります</b>。しきい値を上げるほど静かになり、同時に音が短くなる — このトレードオフは回避できません。":
+  "検出した音量がしきい値を下回ったら出力を遮断する回路です。ハイゲイン時のノイズを抑えられる反面、<b>音の減衰の最後も一緒に途切れます</b>。しきい値を上げるほど無音時は静かになりますが、その分サステインも短くなります。":
     "Cut the sound when the envelope drops below the threshold. It silences the hiss of a high-gain rig, but <b>it cuts the tail of the decay along with it</b>. Raise the threshold and it gets quieter and shorter at the same time - that trade-off cannot be avoided.",
   "閉じる速さ":
     "Closing speed",
@@ -913,7 +924,7 @@ var SITE_EN = {
   /* ---- 電源・バイアス ---- */
   "バイアス分圧":
     "Bias divider",
-  "抵抗2本で電源を分け、増幅素子の入力を「何も入力が無いときの電圧」に固定する。<b>この一点で歪み方が決まります</b>。真ん中に置けば上下対称に潰れ、ずらせば片側だけ先に頭打ちになる。ファズのバイアス調整はこの分圧比を触っています。":
+  "抵抗2本で電源電圧を分け、無入力時の基準電圧を決める回路です。<b>この動作点の位置で歪み方が変わります</b>。電源の中央に置けば上下対称にクリップし、上下にずらすと片側だけ先に頭打ちになります。ファズのバイアス調整ノブは、この分圧比を動かしています。":
     "Two resistors split the supply and hold the amplifying device's input at \"the voltage with no signal present\". <b>That one point decides how it distorts.</b> Put it in the middle and it flattens symmetrically; move it and one side hits the ceiling first. Adjusting the bias on a fuzz is adjusting this ratio.",
   "入力の大きさ":
     "Input level",
@@ -927,7 +938,7 @@ var SITE_EN = {
     "In any transistor circuit, touching the base divider walks the wave towards one rail",
   "仮想GND (単電池動作)":
     "Virtual ground (single supply)",
-  "オペアンプは本来プラスとマイナスの電源を欲しがりますが、エフェクターの電池は9Vが1本きり。そこで<b>電源の半分の電圧を作り、そこを「0V」ということにします</b>。ここが真ん中からずれると、片側の余裕だけが減ります。パスコンを付けないと電源のノイズが全部ここから入ります。":
+  "オペアンプは本来プラスとマイナスの両電源で動作しますが、エフェクターでは9V電池1本で動かすことがほとんどです。そこで<b>電源電圧の半分（4.5V）を作り、そこを基準の「0V」として扱います</b>。基準が中央からずれると片側だけヘッドルームが狭くなり、パスコンを省くと電源ノイズがそのまま乗ってしまいます。":
     "An op-amp really wants a positive and a negative supply, but a pedal has one 9V battery. So you <b>make half the supply voltage and call that \"0V\"</b>. Move it off centre and the headroom on one side shrinks. Leave the bypass capacitor off and every bit of supply noise walks in through here.",
   "信号の大きさ":
     "Signal level",
@@ -939,7 +950,7 @@ var SITE_EN = {
     "In the preset \"Low-gain distortion (4558 + diode clipping)\", the op-amp's + input sits on this voltage",
   "デカップリング":
     "Supply decoupling",
-  "電源から回路へ入る直前に、抵抗1本とコンデンサ1個でローパスを作る。電源のリップルやノイズはここで削られます。<b>付け忘れると、ハムが直接信号に乗ります</b>。段ごとに分けて入れると、前段の電流変動が後段を揺らすのも止められます。":
+  "電源から回路へ入る手前に、抵抗1本とコンデンサ1個でローパスフィルタを入れる構成です。電源のリップルやノイズをここで落とすため、<b>省くとハムノイズがそのまま音に乗ります</b>。増幅段ごとに分けて入れておくと、ある段の電流変動が別の段へ回り込むのも防げます。":
     "One resistor and one capacitor make a low-pass right before the supply reaches the circuit, and ripple and noise get cut there. <b>Leave it out and the hum lands straight on the signal.</b> Give each stage its own and you also stop one stage's current draw shaking the next.",
   "電源のリップル":
     "Supply ripple",
@@ -951,7 +962,7 @@ var SITE_EN = {
     "Place a supply from Basics / power, then add one series resistor and one electrolytic",
   "電圧スターブ":
     "Voltage starve",
-  "電源電圧をわざと下げる。振れる幅が減るので<b>早く潰れ、同時にバイアスも一緒に下がって非対称になります</b>。電池が減ったファズの「ブツブツ切れる」音はこれ。単に音量が落ちるのではなく、潰れ方そのものが変わるのが要点です。":
+  "電源電圧をわざと低くして動かす手法です。信号が振れる余裕が減って<b>早い段階からクリップするうえ、バイアス点も下がって非対称な歪みになります</b>。電池が減りかけたファズ特有のブツブツした音もこの状態です。単に音量が下がるのではなく、歪みの質感自体が変わります。":
     "Deliberately lower the supply. There is less room to swing, so <b>it clips sooner, and the bias comes down with it and goes lopsided</b>. That is the spluttering sound of a fuzz on a dying battery. The point is not that it gets quieter - the way it flattens changes.",
   "電源電圧":
     "Supply voltage",
@@ -1024,11 +1035,11 @@ var SITE_EN = {
     "Tubes & amps",
   "アンプ系":
     "Amps",
-  "球で組むときだけ出てくる話。高圧の電源、動作点、位相反転、そして安全。":
+  "真空管回路ならではの定番構成です。高電圧の電源や動作点、位相反転、放電対策などをまとめています。":
     "The things that only come up when you build with valves: high-voltage supplies, operating points, phase inversion - and safety.",
   "プレート負荷線":
     "Plate load line",
-  "プレート抵抗を流れる電流が、そのままプレート電圧を下げます。<code>Va = B+ − Ia·Rp</code> という直線と、球のプレート特性が交わるところが動作点。<b>ゲインも、上下どちらに先に潰れるかも、この一点で決まります</b>。曲線は 12AX7 の Koren モデル — アプリ本体が解いているのと同じ式です。":
+  "プレート抵抗を流れる電流によってプレート電圧が下がります。<code>Va = B+ − Ia·Rp</code> の負荷線と真空管のプレート特性曲線が交わる点が動作点になり、<b>ゲインの大きさも上下どちらが先にクリップするかもここで決まります</b>。図の曲線には、アプリ本体と同じ 12AX7 の Koren モデルを使っています。":
     "The current through the plate resistor is what pulls the plate voltage down. The straight line <code>Va = B+ − Ia·Rp</code> crosses the valve's plate curves, and where they meet is the operating point. <b>The gain, and which half clips first, are both decided at that one point.</b> The curves here are the Koren model for a 12AX7 - the same equations the app itself solves.",
   "プレート抵抗":
     "Plate resistor",
@@ -1038,7 +1049,7 @@ var SITE_EN = {
     "Move the plate resistor in the preset \"12AX7 tube preamp\" and this crossing moves with it",
   "カソードバイパスコンデンサ":
     "Cathode bypass capacitor",
-  "カソード抵抗に並列に入れる1個。無いとカソードの電位が信号で揺れて<b>自分で負帰還がかかり</b>、ゲインが <code>1/(1+gm·Rk)</code> に落ちます。容量は「どの周波数から本来のゲインに戻るか」を決める。Fender の 25µF は下まで全部戻し、Marshall の 0.68µF は低音だけ帰還を残して締める — つまみではなく<b>この1個</b>が性格を決めています。":
+  "カソード抵抗と並列に入れるコンデンサです。これが無いとカソード電位が信号に合わせて揺れて<b>自己負帰還がかかり</b>、ゲインが <code>1/(1+gm·Rk)</code> に下がります。容量によって「どの周波数からゲインを戻すか」が決まり、Fender の 25µF は低域までしっかり増幅し、Marshall の 0.68µF は低域だけ帰還を残して引き締まった音にします。<b>このコンデンサ1本</b>でアンプのキャラクターが大きく変わります。":
     "One capacitor across the cathode resistor. Without it the cathode moves with the signal and <b>the stage applies negative feedback to itself</b>, dropping the gain to <code>1/(1+gm·Rk)</code>. The value decides from which frequency the full gain comes back. Fender's 25µF returns all of it; Marshall's 0.68µF leaves the feedback in place for the bass and tightens it - <b>that single part</b>, not a knob, is what sets the character.",
   "Ck の容量":
     "Ck value",
@@ -1054,7 +1065,7 @@ var SITE_EN = {
     "Compare Ck at 0.68µF and 25µF in the preset \"Marshall 1959-style preamp (12AX7×3 + tone stack)\"",
   "グリッドストッパとブロッキング歪み":
     "Grid stopper and blocking distortion",
-  "グリッドに直列に入れる抵抗。寄生発振を止めるのが本来の役目ですが、もう一つ大事な仕事があります。強く弾いてグリッドがプラスに振れると<b>グリッドが電流を引き、カップリングコンデンサが充電されます</b>。抵抗が無いと一気に充電され、抜けるまでの数十msだけ球が遮断されて音が途切れる — 「弾いた直後にブツッと詰まる」の正体です。":
+  "グリッドと直列に入れる抵抗です。寄生発振を抑えるのが本来の目的ですが、もう一つ重要な役割があります。強く弾いてグリッドがプラスに振れると<b>グリッド電流が流れ、前段のカップリングコンデンサが充電されます</b>。抵抗が無いと一気に充電されてしまい、電荷が抜けるまでの数十msの間、真空管が遮断されて音が詰まったように途切れます。":
     "A resistor in series with the grid. Stopping parasitic oscillation is its official job, but it has another one. Hit the strings hard enough for the grid to swing positive and <b>the grid draws current, charging the coupling capacitor</b>. With no resistor it charges all at once, and until it bleeds away the valve is cut off for tens of milliseconds - that is the \"blocking\" that chokes a note right after you hit it.",
   "ここが無いと一気に充電される":
     "without this it charges all at once",
@@ -1070,7 +1081,7 @@ var SITE_EN = {
     "One 68kΩ resistor on the grid of a 12AX7 from Preamp tubes",
   "カソードフォロワ":
     "Cathode follower",
-  "プレートを直接 B+ につなぎ、出力をカソードから取る形。ゲインは1弱ですが出力インピーダンスが <code>1/gm</code> 程度まで下がるので、<b>損失の大きいトーンスタックを鈍らせずに駆動できます</b>。Marshall の2段目後半がこれ。振幅が大きいとグリッドが電流を引いて上側だけ独特に潰れ、それも音の一部になっています。":
+  "プレートを B+ 電源に直結し、カソードから出力を取り出すバッファ回路です。ゲインは1倍弱ですが、出力インピーダンスが <code>1/gm</code> 程度まで下がるため、<b>負荷の重いトーンスタックも高域を落とさずに駆動できます</b>。Marshall の2段目後半にも使われており、大きい信号が入るとグリッド電流で上側が独特のクリップを起こし、それも音色の一部になっています。":
     "Plate straight to B+, output taken from the cathode. The gain is just under one, but the output impedance drops to around <code>1/gm</code>, so <b>it can drive a lossy tone stack without dulling it</b>. It is the second half of Marshall's second stage. At large signals the grid draws current and only the top flattens, in a way that has become part of the sound.",
   "次段の負荷":
     "Next stage load",
@@ -1082,7 +1093,7 @@ var SITE_EN = {
     "It sits just before the tone stack in the preset \"Marshall 1959-style preamp (12AX7×3 + tone stack)\"",
   "位相反転 (ロングテールペア)":
     "Phase inverter (long-tailed pair)",
-  "プッシュプルの出力段には逆相の2つの信号が要ります。2本の三極管を共通のカソード抵抗(テール)で結ぶと、片方に入れた信号がテールを通じてもう片方に逆相で現れる。<b>テールが小さいほど2本の振幅が揃わなくなり</b>、その差が偶数次として残ります。Marshall がプレート抵抗を 100k と 82k で非対称にしているのは、この差を打ち消すためです。":
+  "プッシュプル出力段を駆動するには、互いに逆相の2つの信号が必要です。2本の三極管を共通のカソード抵抗（テール抵抗）でつなぐと、片方に入れた信号がもう片方に逆相で現れます。<b>テール抵抗が小さいほど2出力の振幅に差が出やすく</b>、そのずれが偶数次倍音になります。Marshall がプレート抵抗を 100kΩ と 82kΩ に変えているのは、この振幅差を揃えるためです。":
     "A push-pull output stage needs two signals in opposite phase. Tie two triodes together through a shared cathode resistor - the tail - and a signal into one appears inverted at the other. <b>The smaller the tail, the less the two amplitudes match</b>, and that mismatch survives as even harmonics. Marshall's asymmetric 100k / 82k plate resistors exist to cancel it.",
   "テール抵抗":
     "Tail resistor",
@@ -1096,7 +1107,7 @@ var SITE_EN = {
     "A 12AT7 from Preamp tubes is the usual inverter. Try moving the tail from 10kΩ to 100kΩ",
   "パワー管のバイアス":
     "Power tube bias",
-  "プッシュプルは2本で波の上下を分担します。バイアスが浅い(冷たい)と、ゼロ交差の受け渡しで<b>どちらも導通しない隙間</b>ができ、小音量ほど耳につくクロスオーバー歪みが出る。深く(熱く)すれば隙間は消えてA級寄りになりますが、プレート損失が増えて球の寿命を削ります。<b>音と寿命の取り合いです</b>。":
+  "プッシュプル出力段では、2本のパワー管で波形の上下を分担します。バイアスが浅すぎる（コールド）と、波形がゼロを横切るときに<b>両方とも電流が途切れる隙間</b>ができ、小音量で目立つクロスオーバー歪みが発生します。逆に深くする（ホット）と隙間は消えてA級寄りになりますが、プレート損失が増えて球の寿命が短くなります。":
     "Push-pull splits the two halves of the wave between two valves. Bias it cold and there is <b>a gap where neither one conducts</b> at the handover, giving crossover distortion that is most obvious when you play quietly. Bias it hot and the gap closes and it moves towards class A - but the plate dissipation climbs and eats into the valve's life. <b>It is a trade between tone and lifespan.</b>",
   "アイドル電流":
     "Idle current",
@@ -1108,11 +1119,11 @@ var SITE_EN = {
     "there is a gap at the handover",
   "奇数次 ":
     "odd harmonics ",
-  "「真空管(パワー)」の EL34 / 6L6GC を2本と、一次センタータップ付きの「OT 6.6k:8Ω」。バイアス電圧を変えるとこの折れ方が動きます":
+  "「真空管(パワー)」の EL34 や 6L6GC を2本と、一次センタータップ付きの「OT 6.6k:8Ω」で組めます。バイアス電圧を変えると波形のつながり方が変わります":
     "Two EL34s or 6L6GCs from Power tubes, plus OT 6.6k:8Ω with its center-tapped primary. Changing the bias voltage moves this kink",
   "出力トランスとインピーダンス整合":
     "Output transformer and impedance matching",
-  "パワー管が欲しい負荷は数kΩ、スピーカーは8Ω。巻数比の<b>2乗</b>で変換するのが出力トランスです。<code>Z1 = n²·Z2</code> なので、<b>8Ωのタップに16Ωを繋ぐと球から見た負荷は2倍になります</b>。低域は1次インダクタンスで、高域は漏れインダクタンスで落ちる — 帯域はトランスが決めています。":
+  "パワー管に必要な負荷は数kΩですが、スピーカーは 8Ω 程度です。その差を巻数比の<b>2乗</b>で変換するのが出力トランスです。<code>Z1 = n²·Z2</code> の関係になるため、<b>8Ω タップに 16Ω のスピーカーをつなぐと、真空管から見た負荷は2倍になります</b>。また、低域は1次インダクタンス、高域は漏れインダクタンスで制限されるため、アンプの帯域特性にも大きく影響します。":
     "A power valve wants a load of several kΩ; a speaker is 8Ω. The output transformer converts by the <b>square</b> of the turns ratio: <code>Z1 = n²·Z2</code>. So <b>a 16Ω cabinet on the 8Ω tap doubles the load the valve sees</b>. The low end is set by the primary inductance and the top by the leakage inductance - the transformer decides the bandwidth.",
   "パワー管へ":
     "to power tubes",
@@ -1132,7 +1143,7 @@ var SITE_EN = {
     "Transformers has OT 8k:16Ω tapped, which also brings out an 8Ω tap. Same winding - where you connect it changes the load the tube sees by a factor of two",
   "プレゼンス":
     "Presence",
-  "出力トランスから位相反転段へ戻している負帰還の、帰り道にコンデンサを1本入れて高域だけ GND へ逃がす。<b>高域だけ帰還が減る = 高域だけゲインが上がる</b>。トーンつまみが「削る」のに対して、これは「戻す量を減らす」ので、上げると高域の余裕も一緒に減ってざらつきます。":
+  "出力トランスから位相反転段へ戻す負帰還の経路にコンデンサを入れ、高域だけ GND へ逃がす回路です。<b>高域だけ負帰還が減るため、その分だけ高域のゲインが上がります</b>。通常のトーンつまみのように帯域を削るのではなく帰還量を減らす仕組みなので、上げると高域が張り出しつつ少しざらついた質感になります。":
     "One capacitor in the return path of the negative feedback that runs from the output transformer back to the phase inverter, shunting only the highs to ground. <b>Less feedback at high frequencies means more gain at high frequencies.</b> A tone knob subtracts; this one returns less - so turning it up also eats the headroom up there and it starts to grit.",
   "位相反転":
     "Phase inverter",
@@ -1144,11 +1155,11 @@ var SITE_EN = {
     "It rises by exactly what the feedback lost",
   "高域 ":
     "highs ",
-  "出力トランスの2次側から位相反転段のカソードへ抵抗1本。そこにコンデンサとポットを足すだけです":
+  "出力トランスの2次側から位相反転段のカソードへ抵抗を1本つなぎ、そこにコンデンサとポットを足すだけで組めます":
     "One resistor from the transformer secondary to the phase inverter cathode, then a capacitor and a pot on it",
   "整流管のサグ":
     "Rectifier sag",
-  "整流管は内部抵抗が大きく、電流を引くほど B+ が沈みます。強く弾いた瞬間に電圧が落ち、少し遅れて戻る — <b>電源が勝手にコンプレッサーになる</b>。シリコンダイオードはほとんど沈まないので、同じ回路でも張りが出ます。Rosso の部品DBでは GZ34 と 5Y3GT でこの沈み方が違う値になっています。":
+  "整流管は内部抵抗が大きいため、電流を多く引くほど B+ 電源電圧が下がります。強く弾いた瞬間に電圧が沈み、少し遅れて戻るため、<b>電源側で自然なコンプレッションがかかります</b>。シリコンダイオード整流ではほとんど電圧が落ちないため、同じ回路でもハリのある音になります。Rosso の部品DBでも GZ34 と 5Y3GT でこの特性を分けて収録しています。":
     "A rectifier valve has real internal resistance, so B+ sinks as you draw more current. Hit a chord and the voltage drops, then comes back a moment later - <b>the power supply turns itself into a compressor</b>. Silicon diodes barely sink at all, so the same circuit sounds firmer. Rosso's part database gives GZ34 and 5Y3GT different amounts of this.",
   "整流の内部抵抗":
     "Rectifier internal resistance",
@@ -1160,11 +1171,11 @@ var SITE_EN = {
     "Current drawn, and B+ sinking",
   "沈み込み ":
     "sag ",
-  "「電源トランス 250V」は二次に中点があります。中点を接地して「真空管(整流)」の GZ34 へ。5Y3GT に差し替えると沈み方が変わります":
+  "「電源トランス 250V」の二次側中点を接地し、「真空管(整流)」の GZ34 につなぎます。5Y3GT に差し替えると電圧の沈み方が変わります":
     "Power transformer 250V has a center tap on its secondary. Ground the center tap and feed a GZ34 from Rectifier tubes; swapping in a 5Y3GT changes the sag",
   "B+ ラダー (段間デカップリング)":
     "B+ ladder (inter-stage decoupling)",
-  "多段のアンプは B+ を段ごとに抵抗とコンデンサで分けます。奥の段(初段)ほど深く濾す。分けないと、パワー段が電流を引いた変動が初段まで回り込み、低い周波数で勝手に揺れ始めます(モーターボーティング)。<b>目的は段どうしを切り離すことで、リップル除去はその副産物</b>です。":
+  "多段構成のアンプでは、B+ 電源を段ごとに抵抗とコンデンサで分け、初段に近づくほどしっかり平滑します。分けないと、パワー段の大きな電流変動が電源経由で初段に回り込み、低周波で発振（モーターボーティング）を起こします。<b>各段を切り離して干渉を防ぐのが主目的で、リップル除去も同時に行われます</b>。":
     "A multi-stage amp splits B+ stage by stage with a resistor and a capacitor, filtering hardest at the far end (the first stage). Without it, the current the output stage draws finds its way back to the input and the whole thing starts swinging at a low frequency - motorboating. <b>The point is to isolate the stages from each other; ripple rejection is the side effect.</b>",
   "第":
     "to stage ",
@@ -1184,7 +1195,7 @@ var SITE_EN = {
     "Hang three resistor-and-electrolytic pairs off B+ 300V from Basics / power",
   "ヒーターとハム":
     "Heater wiring and hum",
-  "ヒーターは 6.3V の交流です。初段のグリッドに数 mV 漏れれば、そのままハムになります。100Ω の抵抗で中点を作って対称にし(ハムバランサ)、カソードより高い電位へ持ち上げると漏れが減る。撚る。直流点火なら消えますが、その分の電源が要ります。<b>この図は効き方の模式です</b> — 実際の量は配線の引き回しで決まります。":
+  "ヒーターには 6.3V の交流が使われることが多く、初段のグリッドに数mVでも漏れるとハムノイズになります。100Ω の抵抗で中点を作ってバランスを取り（ハムバランサ）、カソードより高い電位に持ち上げたり、配線を撚ったりすることで漏れを抑えられます。直流点火にすればさらに静かになりますが、専用の電源回路が必要です。<b>この図は効き方を示す模式図</b>で、実際のハム量は配線の引き回しによって変わります。":
     "The heater runs on 6.3V AC. A few millivolts leaking into the first grid becomes hum. Make an artificial centre with two 100Ω resistors so it is symmetrical (a hum balancer), lift that centre above the cathode potential to reduce the leak, and twist the pair. DC heaters remove it altogether, at the cost of another supply. <b>This figure only shows how the controls behave</b> - the real amount depends on how you dress the wiring.",
   "ヒーターへ":
     "to the heaters",
@@ -1200,11 +1211,11 @@ var SITE_EN = {
     "hum ",
   " dB (最悪時比)":
     " dB (vs worst case)",
-  "「トランス」のヒーター巻線と「受動部品」の 100Ω を2本。中点を B+ 側から持ち上げます":
+  "「トランス」のヒーター巻線と「受動部品」の 100Ω を2本使い、中点を B+ 側から持ち上げます":
     "A heater winding from Transformers and two 100Ω from Passive parts. Lift the centre from the B+ side",
   "ブリーダー抵抗と放電":
     "Bleeder resistor and discharge",
-  "電源を切っても、リザーバのコンデンサには数百ボルトが残ります。<b>触れば死にます</b>。並列に高抵抗を1本入れておけば <code>τ = R×C</code> で自然に抜けていく。値は「放電の速さ」と「常時捨てる電流」の取り合いです。<b>作業前は必ずテスターで実測すること</b> — 抵抗が外れていれば、いつまでも残ります。":
+  "電源を切ったあとも、平滑用のコンデンサには数百ボルトの電荷が残ります。<b>そのまま触れると非常に危険です</b>。コンデンサと並列に高抵抗を入れておくと、時定数 <code>τ = R×C</code> に従って自然に放電されます。抵抗値は放電の速さと常時流れる電流のバランスで選びます。抵抗が断線していると電荷が抜けないため、<b>作業前には必ずテスターで電圧を確認してください</b>。":
     "Switching off does not empty the reservoir capacitors - hundreds of volts stay in them. <b>Touch that and it kills you.</b> A high-value resistor in parallel drains it on its own with <code>τ = R×C</code>. The value is a trade between how fast it drains and how much current you throw away continuously. <b>Always measure with a meter before you work</b> - if that resistor has failed open, the charge stays there forever.",
   "ブリーダー":
     "Bleeder",
@@ -1320,7 +1331,7 @@ function N_(s) { return s; }
 </script>
 
 <header id="hdr">
-  <a class="brand" href="index.html"><span class="spark">⚡</span> Rosso</a>
+  <a class="brand" href="index.html"><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 6 14h5l-1 7 7-11h-5z"/></svg>Rosso</a>
   <nav>
     <a href="index.html#loop">できること</a>
     <a href="index.html#parts">部品ライブラリ</a>
@@ -1336,9 +1347,9 @@ function N_(s) { return s; }
   <div class="hero-in">
     <p class="crumbs"><a href="index.html">Rosso</a> / 回路の型</p>
     <p class="eyebrow rise">回路の型カタログ</p>
-    <h1 class="rise">エフェクターは、<span class="l2">型の組み合わせでできている。</span></h1>
-    <p class="lede rise" data-i18n-html>ファズもコーラスもコンプも、中身をほどくと同じ部品の並びが何度も出てきます。 電圧を受け渡すだけの<b>バッファ</b>、波の頭を落とす<b>クリッパ</b>、時間をずらす<b>BBD</b>。 このページは、その<span class="hl">型</span>を分類して並べたカタログです。それぞれの図には<span class="hl-b">つまみが付いていて</span>、動かすと波形・伝達曲線・周波数特性がその場で追従します。</p>
-    <p class="note rise">回路図は概念を示すための最小構成です。実際に組むときの定数はプリセットを開いて確かめてください。</p>
+    <h1 class="rise">エフェクターの回路は、<span class="l2">定番の型の組み合わせ。</span></h1>
+    <p class="lede rise" data-i18n-html>ファズもコーラスもコンプレッサーも、回路を見ていくと定番のブロックが何度も出てきます。信号をそのまま受け渡す<b>バッファ</b>、波形の上下を抑える<b>クリッパ</b>、音を遅らせる<b>BBD</b>などです。このページでは、そうした回路の<span class="hl">型</span>を役割ごとにまとめました。各図には<span class="hl-b">つまみが付いていて</span>、動かすと波形や伝達曲線、周波数特性がその場で変化します。</p>
+    <p class="note rise">ここに載せている回路図は仕組みを分かりやすくするための最小構成です。実際に組むときの定数はプリセットを開いて確認してください。</p>
 
     <div class="cats rise" id="cats"></div>
   </div>
@@ -1357,29 +1368,29 @@ function N_(s) { return s; }
     </div>
     <p class="fcount" id="fcount"></p>
     <div class="grid" id="grid"></div>
-    <p class="note" id="empty" hidden style="margin-top:26px">その言葉に当てはまる型がありません。カテゴリを「すべて」に戻すか、別の語で試してください。</p>
+    <p class="note" id="empty" hidden style="margin-top:26px">該当する型が見つかりませんでした。カテゴリを「すべて」に戻すか、別のキーワードで試してください。</p>
   </div>
 </section>
 
 <!-- ================= 読み方 ================= -->
 <section style="padding-top:0">
   <div class="wrap">
-    <h2 class="rise">この先の読み方</h2>
+    <h2 class="rise">カタログの見方</h2>
     <div class="howto">
       <div class="ht rise">
         <span class="k">01</span>
-        <h3>まず1つ選んで、つまみを端まで振る</h3>
-        <p>中間の値より、端まで振ったときの方が何が起きているか分かります。歪みなら深さを最大に、フィルタなら遮断周波数を下限に。壊れないので遠慮なく。</p>
+        <h3>まずはつまみを端まで動かしてみる</h3>
+        <p>中間の値より、端まで動かした方が変化がはっきり分かります。歪みなら深さを最大に、フィルタなら遮断周波数を下限にしてみてください。画面上なので壊れる心配はありません。</p>
       </div>
       <div class="ht rise">
         <span class="k">02</span>
-        <h3>波形と倍音を一緒に見る</h3>
-        <p>波の形が変わると倍音の並びも変わります。対称に潰すと奇数次だけ、非対称に潰すと偶数次が立つ — 「太い」「ざらつく」という言葉の正体はここにあります。</p>
+        <h3>波形と倍音をセットで見る</h3>
+        <p>波形の形が変わると、倍音の構成も変わります。上下対称にクリップすると奇数次だけが増え、非対称だと偶数次も出てきます。「太い」「ざらつく」といった音の印象は、こうした倍音の違いから生まれます。</p>
       </div>
       <div class="ht rise">
         <span class="k">03</span>
         <h3>Rosso で同じ回路を開く</h3>
-        <p>カードの下に、対応するプリセットや部品を書いてあります。Rosso で開けば実際の定数入りの回路が出てくるので、そこから改造を始められます。</p>
+        <p>各カードの下に、対応するプリセットや部品を載せています。Rosso で開くと実際の定数が入った回路が出てくるので、そのまま改造のベースにできます。</p>
       </div>
     </div>
   </div>
@@ -1388,9 +1399,9 @@ function N_(s) { return s; }
 <!-- ================= 末尾 ================= -->
 <section class="tail">
   <div class="wrap">
-    <p class="eyebrow rise">次にやること</p>
-    <h2 class="rise">型が分かったら、<br>あとは並べるだけ。</h2>
-    <p class="lede rise">Rosso は回路図を描くとその場で音が鳴るシミュレーターです。ここで見た型を並べて、部品1本の違いを耳で確かめられます。Windows / macOS ・ 無料。</p>
+    <p class="eyebrow rise">実際に組んでみる</p>
+    <h2 class="rise">仕組みが分かったら、<br>あとは組んで鳴らすだけ。</h2>
+    <p class="lede rise">Rosso は、回路図を描けばその場で音を鳴らせるシミュレーターです。ここで紹介した型を組み合わせて、部品1本の違いを耳で確かめられます。Windows / macOS 対応・無料。</p>
     <div class="cta rise">
       <a class="btn btn-p" href="index.html#dl">↓ ダウンロード</a>
       <a class="btn btn-s" href="index.html">Rosso について</a>
@@ -1400,7 +1411,7 @@ function N_(s) { return s; }
 
 <footer>
   <div class="f-in">
-    <span><span style="color:var(--orange)">⚡</span> <b style="color:var(--text)">Rosso</b> — エフェクター回路シミュレーター</span>
+    <span><svg class="spark" style="vertical-align:-4px;margin-right:6px" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 6 14h5l-1 7 7-11h-5z"/></svg><b style="color:var(--text)">Rosso</b> — エフェクター回路シミュレーター</span>
     <a href="index.html">トップ</a>
     <a href="https://github.com/tsukuba-onkyo/Rosso-dist/releases">リリース</a>
     <a href="https://github.com/tsukuba-onkyo/Rosso-dist/issues">不具合の報告</a>
@@ -1757,7 +1768,12 @@ function Viz(cv) {
   V.fit();
   return V;
 }
-var CO = { grid: "rgba(255,255,255,.055)", axis: "rgba(255,255,255,.14)", dim: "#5f6878", txt: "#7c8290" };
+/* 動く図の色。canvas は CSS 変数を解決できないので :root と同じ値を実体で持つ。
+   色は信号の意味だけで付ける: 入力 = dim/inn (--sig-in)、出力・結果 = out (--sig-out)、
+   電源レール = pwr (--sig-pwr)、しきい値・バイアスなど制御 = ctrl (--sig-ctrl)。それ以外は灰 */
+var CO = { grid: "rgba(255,255,255,.055)", axis: "rgba(255,255,255,.14)", dim: "rgba(90,162,255,.6)", txt: "#8a8a8a",
+  ref: "#6a6a6a",   /* 比べるための線 (つないでいない場合・別の条件・ほかの格子電圧の曲線など)。信号ではないので灰 */
+  out: "#2ee6a6", inn: "#5aa2ff", pwr: "rgba(255,138,74,.45)", pwrTxt: "#ff8a4a", ctrl: "rgba(180,156,255,.6)" };
 
 function box(V, pad, top) { return { x: pad, y: (top || 0) + pad, w: V.W - 2 * pad, h: V.H - (top || 0) - 2 * pad }; }
 function twoUp(V, pad, gap, top) {
@@ -1788,7 +1804,7 @@ function stroke(V, pts, col, lw, alpha, glow) {
 }
 function tick(V, x, y, s, anchor, col) {
   var g = V.g; g.save(); g.fillStyle = col || CO.txt;
-  g.font = '10px ui-monospace,SFMono-Regular,Menlo,monospace';
+  g.font = '10px "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace';
   g.textAlign = anchor || "center"; g.textBaseline = "middle";
   g.fillText(s, x, y); g.restore();
 }
@@ -1866,12 +1882,12 @@ function bars(V, b, vals, col) {
     var h = Math.max(1.5, (vals[k] / mx) * (b.h - 20));
     var x = b.x + k * (w + gap);
     g.save();
-    g.fillStyle = k === 0 ? "#7f8b9e" : col;
+    g.fillStyle = k === 0 ? CO.inn : col;
     g.globalAlpha = k === 0 ? .55 : .9;
     g.beginPath();
     if (g.roundRect) g.roundRect(x, base - h, w, h, [2, 2, 0, 0]); else g.rect(x, base - h, w, h);
     g.fill(); g.restore();
-    if (n <= 12) tick(V, x + w / 2, base + 7, String(k + 1), "center", k % 2 === 1 ? "#8a93a4" : "#5c6577");
+    if (n <= 12) tick(V, x + w / 2, base + 7, String(k + 1), "center", k % 2 === 1 ? "#8a8a8a" : "#5a5a5a");
   }
 }
 
@@ -1986,25 +2002,24 @@ function mLP2(f, f0, Q) {
  * 日本語のまま定義し N_() で印を付ける。訳すのは描画側の T()。
  * knobs の fmt が返す文字列は数値と単位が基本。言葉を出すときは T() で包む。
  * ===================================================================== */
-/* c は canvas にそのまま渡す色。:root の --blue などと同じ値を実体で持つ
-   (CSS 変数のままだと 2D コンテキストが解決できない) */
+/* カテゴリは名札 (s) で分け、色は持たない。動く図の出力は全カテゴリ共通で CO.out */
 var CATS = [
-  { id: "buf",  n: N_("バッファ・インピーダンス"), s: N_("バッファ系"),      c: "#6a9bff",
-    d: N_("信号を大きくしない代わりに、失わない。前後の相性を断ち切るための型。") },
-  { id: "gain", n: N_("増幅・音量"),               s: N_("音量アップ系"),    c: "#0be09a",
-    d: N_("信号を大きくする。どれだけ増やすかを決めているのは、たいてい負帰還。") },
-  { id: "dist", n: N_("歪み"),                     s: N_("ディストーション系"), c: "#ff7a3d",
-    d: N_("波の頭を落として倍音を作る。落とし方の違いが、そのまま音色の違いになる。") },
-  { id: "filt", n: N_("フィルタ・トーン"),         s: N_("トーン系"),        c: "#9d8cff",
-    d: N_("周波数ごとに通す量を変える。トーンつまみもワウも中身はこれ。") },
-  { id: "mod",  n: N_("空間・変調"),               s: N_("空間系"),          c: "#3ad6ea",
-    d: N_("時間をずらす、揺らす。BBD とオールパスが二大勢力。") },
-  { id: "dyn",  n: N_("ダイナミクス"),             s: N_("コンプ系"),        c: "#ffd166",
-    d: N_("音量そのものを信号として扱い、増幅率を音量で動かす。") },
-  { id: "pwr",  n: N_("電源・バイアス"),           s: N_("土台系"),          c: "#ff4a5e",
-    d: N_("動作点と電源。ここが決まっていないと、上の型は全部おかしくなる。") },
-  { id: "amp",  n: N_("真空管・アンプ"),           s: N_("アンプ系"),        c: "#ff6ec7",
-    d: N_("球で組むときだけ出てくる話。高圧の電源、動作点、位相反転、そして安全。") }
+  { id: "buf",  n: N_("バッファ・インピーダンス"), s: N_("バッファ系"),     
+    d: N_("音量は変えず、前後の回路同士が干渉しないように受け渡す型です。") },
+  { id: "gain", n: N_("増幅・音量"),               s: N_("音量アップ系"),   
+    d: N_("信号を増幅する型です。どれくらい増幅するかは、多くの場合、負帰還で決まります。") },
+  { id: "dist", n: N_("歪み"),                     s: N_("ディストーション系"),
+    d: N_("波形の上下をクリップさせて倍音を作る型です。潰れ方の違いがそのまま歪みの音色になります。") },
+  { id: "filt", n: N_("フィルタ・トーン"),         s: N_("トーン系"),       
+    d: N_("帯域ごとに通す量を変える型です。トーンつまみもワウペダルも基本は同じ仕組みです。") },
+  { id: "mod",  n: N_("空間・変調"),               s: N_("空間系"),         
+    d: N_("信号を遅らせたり揺らしたりする型です。主に BBD とオールパスフィルタが使われます。") },
+  { id: "dyn",  n: N_("ダイナミクス"),             s: N_("コンプ系"),       
+    d: N_("入力の音量を検出し、その大きさに応じてゲインを自動で変える型です。") },
+  { id: "pwr",  n: N_("電源・バイアス"),           s: N_("土台系"),         
+    d: N_("各回路が正しく動くための電源とバイアスの土台になる型です。") },
+  { id: "amp",  n: N_("真空管・アンプ"),           s: N_("アンプ系"),       
+    d: N_("真空管回路ならではの定番構成です。高電圧の電源や動作点、位相反転、放電対策などをまとめています。") }
 ];
 
 var CATALOG = [];
@@ -2015,7 +2030,7 @@ var CATALOG = [];
 CATALOG.push({
   id: "follower", cat: "buf", name: N_("ボルテージフォロワ"), sub: "Voltage follower",
   key: "opamp buffer TL072 JRC4558",
-  d: N_("出力を反転入力にそのまま戻したオペアンプ。増幅率はきっかり1倍で、入力インピーダンスは非常に高く、出力インピーダンスはほぼ0。<b>音を変えないための回路</b>です。ピックアップはコイルなので、ケーブルの容量と組んで共振点を作ります。ケーブルが長いほどその点が下がり、上が削れる。バッファを挟むと、後ろの長さがこの点に効かなくなります。"),
+  d: N_("出力を反転入力にそのまま戻したオペアンプ回路です。増幅率はちょうど1倍で、入力インピーダンスは非常に高く、出力インピーダンスはほぼ0になります。<b>信号を変えずに受け渡すための回路</b>です。ピックアップはコイルなので、ケーブルの静電容量と組み合わさって共振点を作ります。ケーブルが長いほど共振点が下がって高域が落ちますが、バッファを挟むとその後ろのケーブル長の影響を受けなくなります。"),
   sch: function () {
     var k = K("0 0 380 120"), n = [250, 74];
     var i = k.inp(28, 85), o = k.op(160, 74), t = k.outp(330, 74);
@@ -2039,17 +2054,17 @@ CATALOG.push({
     var b = box(V, 12, 14);
     var raw = this.res((100 + p.len * 100) * 1e-12, p.z), buf = this.res(150e-12, p.z);
     grid(V, b, 6, 4); bodeAxis(V, b);
-    bode(V, b, function (f) { return mLP2(f, raw.f0, raw.q); }, CO.dim, -30, 14, 1.8);
+    bode(V, b, function (f) { return mLP2(f, raw.f0, raw.q); }, CO.ref, -30, 14, 1.8);
     bode(V, b, function (f) { return mLP2(f, buf.f0, buf.q); }, p.c, -30, 14);
     return { l: T("直結 と バッファ経由"), r: T("共振 ") + (raw.f0 / 1000).toFixed(1) + " → " + (buf.f0 / 1000).toFixed(1) + " kHz" };
   },
-  tryIt: N_("部品パレットの「オペアンプ」から TL072 を1個。反転入力と出力を線で結ぶだけです")
+  tryIt: N_("部品パレットの「オペアンプ」から TL072 を1個置き、反転入力と出力を線で結ぶだけで組めます")
 });
 
 CATALOG.push({
   id: "emitter", cat: "buf", name: N_("エミッタフォロワ"), sub: "Emitter follower",
   key: "transistor BJT 2N3904 buffer",
-  d: N_("トランジスタ1石のバッファ。コレクタを電源に、出力をエミッタから取ります。増幅率は0.98倍ほどで<b>電圧は増えませんが、電流を供給する力が桁違いに増えます</b>。出力インピーダンスはおよそ (電源側の抵抗 ÷ hFE)。"),
+  d: N_("トランジスタ1個で作るバッファです。コレクタを電源につなぎ、エミッタから出力を取り出します。増幅率は0.98倍ほどで<b>電圧は増えませんが、電流を流す力は大きく増えます</b>。出力インピーダンスはおおよそ（電源側の抵抗 ÷ hFE）になります。"),
   sch: function () {
     var k = K("0 0 380 245"), n = [200, 150], nb = [130, 104];
     var v = k.vcc(200, 24), q = k.npn(190, 104);
@@ -2073,17 +2088,17 @@ CATALOG.push({
     var direct = p.rl * 1e3 / (p.rl * 1e3 + 10000), thru = p.rl * 1e3 / (p.rl * 1e3 + zo);
     grid(V, b, 8, 4); zero(V, b);
     var s = inSig(1);
-    wave(V, b, mapSig(s, function (x) { return x * direct; }), CO.dim, 1.8, 1);
+    wave(V, b, mapSig(s, function (x) { return x * direct; }), CO.ref, 1.8, 1);
     wave(V, b, mapSig(s, function (x) { return x * thru; }), p.c, 2.4, 1, true);
     return { l: T("次段につないだときの振幅"), r: T("出力Z ") + Math.round(zo) + "Ω" + T(" ・ ") + Math.round(thru * 100) + "%" };
   },
-  tryIt: N_("「トランジスタ NPN(Si)」から1石。コレクタを +9V、エミッタに抵抗を1本置いて出力を取ります")
+  tryIt: N_("「トランジスタ NPN(Si)」を1個置き、コレクタを +9V につないでエミッタ抵抗から出力を取ります")
 });
 
 CATALOG.push({
   id: "srcfollow", cat: "buf", name: N_("ソースフォロワ (JFET)"), sub: "Source follower",
   key: "JFET 2SK117 J201 input impedance",
-  d: N_("JFET で組むバッファ。入力インピーダンスが1MΩ以上まで上げられるので、<b>ピックアップの共振の山を潰しません</b>。入力抵抗を下げると山が丸まり、あの「艶」が消えます。ファズフェイスが前段のバッファを嫌うのも、突き詰めればこの話です。"),
+  d: N_("JFET を使ったバッファです。入力インピーダンスを1MΩ以上にできるため、<b>ピックアップの共振ピークを保ったまま受けられます</b>。入力抵抗を下げるとピークがなだらかになり、高域の張りが落ちます。ファズフェイスが前段のバッファと相性が悪いと言われるのも、このインピーダンスの関係によるものです。"),
   sch: function () {
     var k = K("0 0 380 215"), ng = [130, 74], ns = [200, 120];
     var v = k.vcc(200, 24), q = k.fet(190, 74);
@@ -2102,7 +2117,7 @@ CATALOG.push({
   viz: function (V, p) {
     var b = box(V, 12, 14), Q = this.q(p);
     grid(V, b, 6, 4); bodeAxis(V, b);
-    bode(V, b, function (f) { return mLP2(f, 3000, 0.7); }, CO.dim, -24, 14, 1.6);
+    bode(V, b, function (f) { return mLP2(f, 3000, 0.7); }, CO.ref, -24, 14, 1.6);
     bode(V, b, function (f) { return mLP2(f, 3000, Q); }, p.c, -24, 14);
     var pk = 20 * Math.log10(mLP2(3000, 3000, Q));
     return { l: T("ピックアップの共振"), r: T("山の高さ ") + (pk >= 0 ? "+" : "") + pk.toFixed(1) + " dB" };
@@ -2113,7 +2128,7 @@ CATALOG.push({
 CATALOG.push({
   id: "bypass", cat: "buf", name: N_("トゥルーバイパスの落とし穴"), sub: "True bypass vs buffered",
   key: "true bypass cable capacitance chain",
-  d: N_("トゥルーバイパスは<b>そのペダル単体では</b>音を変えません。しかし切れているだけなので、ケーブルの容量は素通しで積み上がります。台数が増えるほど高域が減る。ボードの先頭にバッファを1個置くと、その後ろの長さが効かなくなります。"),
+  d: N_("トゥルーバイパスは<b>そのペダル単体では</b>音に影響しません。ただ、オフのあいだはケーブルがそのまま直列につながるため、つなぐ台数が増えるほど静電容量が積み上がって高域が落ちます。ボードの先頭にバッファを1つ置いておくと、その後ろのケーブル長の影響を抑えられます。"),
   sch: function () {
     var k = K("0 0 380 152");
     var i = k.inp(22, 46), t = k.outp(358, 46);
@@ -2140,7 +2155,7 @@ CATALOG.push({
     var f0 = 1 / (2 * Math.PI * Math.sqrt(2.7 * cap));
     var q = Math.min(3.2, Math.sqrt(2.7 / cap) / 14000);
     grid(V, b, 6, 4); bodeAxis(V, b);
-    bode(V, b, function (f) { return mLP2(f, 1 / (2 * Math.PI * Math.sqrt(2.7 * 350e-12)), Math.min(3.2, Math.sqrt(2.7 / 350e-12) / 14000)); }, CO.dim, -30, 14, 1.6);
+    bode(V, b, function (f) { return mLP2(f, 1 / (2 * Math.PI * Math.sqrt(2.7 * 350e-12)), Math.min(3.2, Math.sqrt(2.7 / 350e-12) / 14000)); }, CO.ref, -30, 14, 1.6);
     bode(V, b, function (f) { return mLP2(f, f0, q); }, p.c, -30, 14);
     return { l: T("ボード全体で見た高域"), r: (p.buf ? T("バッファあり ") : T("バッファなし ")) + (f0 / 1000).toFixed(1) + " kHz" };
   },
@@ -2153,7 +2168,7 @@ CATALOG.push({
 CATALOG.push({
   id: "nfb", cat: "gain", name: N_("負帰還"), sub: "Negative feedback",
   key: "feedback loop gain linearity",
-  d: N_("出力の一部を入力に引き算で戻す。これだけで、素子のばらつきも歪みも<b>帰還量ぶん割り算される</b>。オペアンプの増幅率が抵抗2本で決まるのはこの効果です。裏返せば、帰還を減らすほど素子の個性がそのまま音に出ます。"),
+  d: N_("出力の一部を逆相にして入力へ戻す仕組みです。これだけで素子のばらつきや歪みが<b>帰還量の分だけ抑えられます</b>。オペアンプの増幅率が抵抗2本の比で決まるのもこの働きによるものです。逆に帰還を減らすほど、素子本来のクセが音に出やすくなります。"),
   sch: function () {
     var k = K("0 0 380 142"), n = [276, 74];
     var i = k.inp(24, 85), o = k.op(170, 74), t = k.outp(340, 74);
@@ -2195,7 +2210,7 @@ CATALOG.push({
 CATALOG.push({
   id: "noninv", cat: "gain", name: N_("非反転増幅"), sub: "Non-inverting amp",
   key: "opamp gain 1+Rf/Rg",
-  d: N_("オペアンプの + に入れて、− を抵抗2本で分圧する。増幅率は <code>1 + Rf/Rg</code> で、<b>1倍を下回れません</b>。ブースターやオーバードライブの入口はほぼこの形です。電源電圧を超えたところで頭打ちになります。"),
+  d: N_("オペアンプの + 入力に信号を入れ、− 側を抵抗2本で分圧する回路です。増幅率は <code>1 + Rf/Rg</code> となり、<b>1倍より小さくはできません</b>。ブースターやオーバードライブの初段でよく使われ、振幅が電源電圧を超えると頭打ちになります。"),
   sch: function () {
     var k = K("0 0 380 172"), n = [280, 85], nn = [100, 74];
     var i = k.inp(24, 96), o = k.op(170, 85), t = k.outp(340, 85);
@@ -2218,13 +2233,13 @@ CATALOG.push({
     var head = 20 * Math.log10(1 / (0.28 * g));
     return { l: T("入力 と 出力"), r: head > 0 ? T("余裕 ") + head.toFixed(1) + " dB" : T("電源で頭打ち") };
   },
-  tryIt: N_("「オペアンプ」から JRC4558D。Rf と Rg を置いて、Rf をポテンショメータにするとブースターになります")
+  tryIt: N_("「オペアンプ」から JRC4558D を選び、Rf と Rg を配置します。Rf をポテンショメータにするとブースターになります")
 });
 
 CATALOG.push({
   id: "inv", cat: "gain", name: N_("反転増幅"), sub: "Inverting amp",
   key: "opamp virtual ground summing mixer",
-  d: N_("− 側に入れて + を基準電圧に落とす形。増幅率は <code>−Rf/Rin</code> で、<b>1倍未満にもできます</b>。入力を何本も並べればそのままミキサーになるので、原音混ぜ・ドライブレンドはこの型で作ります。位相は反転しますが、単体では聴き分けられません。"),
+  d: N_("− 入力に信号を入れ、+ 側を基準電圧につなぐ回路です。増幅率は <code>−Rf/Rin</code> で、<b>1倍未満に減衰させることもできます</b>。入力抵抗を複数並べればそのままミキサーになるため、原音ブレンドの回路によく使われます。位相は反転しますが、単体では聴き分けられません。"),
   sch: function () {
     var k = K("0 0 380 162"), nn = [140, 63], no = [270, 74];
     var i = k.inp(20, 63), rin = k.r(90, 63, 0, "Rin"), o = k.op(200, 74), t = k.outp(342, 74);
@@ -2251,7 +2266,7 @@ CATALOG.push({
 CATALOG.push({
   id: "ce", cat: "gain", name: N_("共通エミッタ増幅"), sub: "Common emitter",
   key: "transistor gain stage Rc Re bias",
-  d: N_("トランジスタ増幅の基本形。増幅率はおおよそ <code>Rc/Re</code>。<b>動作点をどこに置くかで、潰れ方が上下どちらに偏るかが決まります</b>。電源の真ん中に置けば対称、上下にずらせば片側だけ先に潰れて偶数次倍音が出ます。"),
+  d: N_("トランジスタ増幅の基本となる回路です。増幅率はおおよそ <code>Rc/Re</code> で決まり、<b>動作点の位置によって上下どちら側が先にクリップするかが変わります</b>。電源電圧の中央に置けば上下対称に、上下にずらせば片側だけ先にクリップして偶数次倍音が増えます。"),
   sch: function () {
     var k = K("0 0 380 232"), nOut = [170, 96], nb = [116, 124];
     var v = k.vcc(170, 18), rc = k.r(170, 58, 90, "Rc"), q = k.npn(160, 124);
@@ -2291,7 +2306,7 @@ CATALOG.push({
 CATALOG.push({
   id: "boost", cat: "gain", name: N_("クリーンブースト"), sub: "Clean boost",
   key: "booster volume level JFET",
-  d: N_("歪ませずに音量だけ上げる型。自分では歪まないのに<b>次の段を歪ませる</b>ので、アンプの前に置くと結果的に歪みます。ブースターが「音が太くなる」と言われるのは、たいてい次の段の話です。"),
+  d: N_("本体は歪ませず、音量だけを素直に持ち上げる回路です。自分自身はクリーンなまま<b>後段の回路やアンプを強くドライブする</b>ため、アンプの前につなぐと結果として歪みが増えます。ブースターで「音が太くなる」と言われるのは、たいてい後段の振る舞いが変わるためです。"),
   sch: function () {
     var k = K("0 0 380 152"), n = [186, 58];
     var i = k.inp(24, 58), b = k.buf(120, 58, "×N");
@@ -2315,7 +2330,7 @@ CATALOG.push({
     bars(V, r[1], h, p.c);
     return { l: T("次段に入った後の波形"), r: T("歪み率 ") + (Math.sqrt(thd) / (h[0] || 1) * 100).toFixed(1) + " %" };
   },
-  tryIt: N_("プリセット「JFETブースター (2SK117)」。後ろにオーバードライブを足すと効きが分かります")
+  tryIt: N_("プリセット「JFETブースター (2SK117)」の後ろにオーバードライブをつなぐと、ブーストの効き方がよく分かります")
 });
 
 /* ---------------------------------------------------------------
@@ -2324,7 +2339,7 @@ CATALOG.push({
 CATALOG.push({
   id: "clipgnd", cat: "dist", name: N_("対GNDクリップ"), sub: "Diode clipper to ground",
   key: "diode clipper 1N4148 1N34A hard clipping RAT",
-  d: N_("直列抵抗の先に、逆向きに並べたダイオードを2本 GND へ落とすだけ。順方向電圧を超えた部分が<b>そこで頭打ち</b>になります。ディストーション+ や RAT の歪みはこの形。ダイオードを直列に増やすと頭打ちの高さが上がり、潰れ方が緩くなります。"),
+  d: N_("直列抵抗の先に、向きを逆にしたダイオード2本を GND へつなぐシンプルな構成です。順方向電圧を超えた部分で<b>波形が頭打ち</b>になります。Distortion+ や RAT の歪みがこの方式です。ダイオードを直列に増やすとクリップする電圧が上がり、潰れ方も穏やかになります。"),
   sch: function () {
     var k = K("0 0 380 168"), n1 = [160, 56], n2 = [220, 56], g1 = [160, 134], g2 = [220, 134];
     var i = k.inp(28, 56), rr = k.r(100, 56, 0, "R"), t = k.outp(320, 56);
@@ -2357,7 +2372,7 @@ CATALOG.push({
 CATALOG.push({
   id: "clipfb", cat: "dist", name: N_("帰還路クリップ"), sub: "Clipping in the feedback loop",
   key: "tube screamer TS808 soft clip opamp feedback",
-  d: N_("オペアンプの帰還抵抗に並列でダイオードを入れる形。増幅した分だけが頭打ちになり、<b>1倍ぶんの原音は常に素通しで残ります</b>。だから完全な板にはならず、角も丸い。チューブスクリーマー系の「潰れきらない」感じの出どころです。"),
+  d: N_("オペアンプの帰還抵抗と並列にダイオードを入れる構成です。増幅された成分だけがクリップし、<b>1倍分の原音はそのまま残ります</b>。そのため波形が完全に平らにならず、角も丸くなります。チューブスクリーマー系の「芯が残る」歪みはこの仕組みによるものです。"),
   sch: function () {
     var k = K("0 -20 380 212"), nn = [162, 96], no = [300, 107], nl = [162, 54], nr = [300, 54];
     var i = k.inp(22, 96), cin = k.c(66, 96), rg = k.r(120, 96, 0, "Rg");
@@ -2397,7 +2412,7 @@ CATALOG.push({
 CATALOG.push({
   id: "asym", cat: "dist", name: N_("非対称クリップ"), sub: "Asymmetric clipping",
   key: "asymmetric diode even harmonics",
-  d: N_("片側だけダイオードを1本増やす。上下で頭打ちの高さが変わるので、波形が上下対称でなくなり、<b>偶数次の倍音が立ちます</b>。奇数次だけの対称クリップは硬く、偶数次が混ざると「太い」と感じる — その違いが棒グラフでそのまま見えます。"),
+  d: N_("片側だけダイオードを1本増やした構成です。上下でクリップする高さが変わって波形が非対称になり、<b>偶数次の倍音が増えます</b>。奇数次だけの対称クリップは硬めの音になり、偶数次が混ざると太く感じられます。その違いを棒グラフで確認できます。"),
   sch: function () {
     var k = K("0 0 380 190"), n1 = [160, 50], n2 = [240, 50], g1 = [160, 152], g2 = [240, 152];
     var i = k.inp(28, 50), rr = k.r(100, 50, 0, "R"), t = k.outp(322, 50);
@@ -2431,7 +2446,7 @@ CATALOG.push({
 CATALOG.push({
   id: "fuzz", cat: "dist", name: N_("2石ファズ (帰還バイアス)"), sub: "Two-transistor fuzz",
   key: "fuzz face AC128 NKT275 germanium bias",
-  d: N_("2石を直結し、2段目のエミッタから1段目のベースへ抵抗で戻してバイアスを決める形。<b>動作点が信号自身で揺すられる</b>ので、素直な伝達曲線になりません。バイアスを浅くすると音の減衰がぶつ切りになり、いわゆる「ゲートっぽい」ファズになります。"),
+  d: N_("トランジスタ2個を直結し、2段目のエミッタから1段目のベースへ抵抗で帰還をかけてバイアスを決める回路です。<b>入力信号によって動作点自体が揺れる</b>ため、独特の非線形な歪み方になります。バイアスを浅くすると音の減衰が途中で途切れ、ゲートがかかったようなファズサウンドになります。"),
   sch: function () {
     var k = K("0 0 380 254"), nb1 = [92, 120], nc1 = [130, 94], nc2 = [278, 94], ne2 = [278, 146];
     var v1 = k.vcc(130, 18), rc1 = k.r(130, 58, 90), q1 = k.npn(120, 120);
@@ -2476,7 +2491,7 @@ CATALOG.push({
 CATALOG.push({
   id: "cmos", cat: "dist", name: N_("CMOSインバータ歪み"), sub: "CMOS inverter distortion",
   key: "CD4049 CD4069 inverter distortion",
-  d: N_("ロジック用のインバータを、帰還抵抗でアナログ増幅器として使う型。増幅率が非常に高く、しきい値をまたいだ瞬間に飛ぶので、<b>ほぼ矩形波まで潰れます</b>。電源電圧がそのまま頭打ちの高さなので、電圧を下げると歪みの性格が変わります。"),
+  d: N_("デジタル回路用のインバータに帰還抵抗を付け、アナログ増幅器として使う回路です。ゲインが非常に高く、しきい値をまたぐと一気に振り切れるため、<b>ほぼ矩形波に近い形まで潰れます</b>。クリップする高さが電源電圧で決まるので、電圧を下げると歪みのキャラクターも変わります。"),
   sch: function () {
     var k = K("0 0 380 142"), nin = [200, 70], nout = [300, 70];
     var i = k.inp(24, 70), cin = k.c(72, 70), rin = k.r(140, 70, 0);
@@ -2509,7 +2524,7 @@ CATALOG.push({
 CATALOG.push({
   id: "octave", cat: "dist", name: N_("オクターブファズ (全波整流)"), sub: "Octave fuzz",
   key: "octavia octave up full wave rectifier transformer",
-  d: N_("波形の下半分を折り返して上に重ねる。1周期の中に山が2つできるので、<b>1オクターブ上の成分が生まれます</b>。トランスのセンタータップと2本のダイオードで作るのが古典。原音と混ぜる量で「オクターブが乗る」感じの強さが決まります。"),
+  d: N_("波形の下半分を上に折り返す回路です。1周期の中に山が2つ並ぶため、<b>1オクターブ上の倍音が生まれます</b>。センタータップ付きトランスとダイオード2本で作るのが定番の構成で、原音との混ぜ具合によってオクターブ感の強さが変わります。"),
   sch: function () {
     var k = K("0 0 380 196"), n = [250, 90];
     var i = k.inp(22, 40), xf = k.xfmr(100, 60);
@@ -2551,7 +2566,7 @@ var SRW = 220 * NS / 2;
 CATALOG.push({
   id: "rclp", cat: "filt", name: N_("RCローパス"), sub: "RC low-pass",
   key: "low pass filter cutoff tone knob",
-  d: N_("抵抗1本とコンデンサ1本。<code>fc = 1/(2πRC)</code> より上を、1オクターブごとに6dB ずつ落とします。トーンつまみのいちばん素朴な形で、歪みの後ろに置くと角が取れます。<b>急峻には切れません</b> — それがこの型の穏やかさの正体です。"),
+  d: N_("抵抗1本とコンデンサ1本で作る基本的なフィルタです。<code>fc = 1/(2πRC)</code> より高い帯域を1オクターブあたり6dBずつゆるやかに落とします。トーンつまみとして最もシンプルな形で、歪みの後ろに入れると高域の角が取れます。<b>急には切れない</b>ため、自然な効き方になります。"),
   sch: function () {
     var k = K("0 0 380 142"), n = [196, 56];
     var i = k.inp(30, 56), rr = k.r(102, 56, 0, "R"), t = k.outp(318, 56);
@@ -2577,7 +2592,7 @@ CATALOG.push({
 CATALOG.push({
   id: "rchp", cat: "filt", name: N_("カップリングコンデンサ (ハイパス)"), sub: "Coupling cap / high-pass",
   key: "coupling capacitor high pass DC block low cut",
-  d: N_("段と段の間に入るコンデンサ。直流を止めて次段のバイアスを守るのが本業ですが、<b>同時に必ずハイパスフィルタになります</b>。容量を小さくすると低音が削れて歪みが締まり、大きくすると膨らんでブーミーになる。エフェクター改造でいちばん効く1本です。"),
+  d: N_("回路の段と段の間に入れるコンデンサです。直流を遮断して次段のバイアスを守るのが本来の役割ですが、<b>同時にハイパスフィルタとしても働きます</b>。容量を小さくすると低音がすっきりして歪みが締まり、大きくすると低音が増えて太くなります。エフェクター改造で特に変化が分かりやすい部品です。"),
   sch: function () {
     var k = K("0 0 380 152"), n = [196, 56];
     var i = k.inp(30, 56), cc = k.c(100, 56, 0, "C"), t = k.outp(318, 56);
@@ -2609,7 +2624,7 @@ CATALOG.push({
 CATALOG.push({
   id: "stack", cat: "filt", name: N_("トーンスタック (FMV型)"), sub: "Tone stack",
   key: "fender marshall vox tone stack bass mid treble",
-  d: N_("ローパス・バンドパス・ハイパスの3経路を足し合わせる、アンプの標準的なトーン回路。<b>つまみを全部12時にしても平らになりません</b> — 中域が凹んだ、いわゆるドンシャリがこの回路の素の顔です。Marshall の音の半分はこの凹みでできています。"),
+  d: N_("ローパス・バンドパス・ハイパスの3経路を組み合わせた、ギターアンプ定番のトーン回路です。<b>つまみをすべて12時にしてもフラットにはならず</b>、中域が少し凹んだ特性になります。Marshall らしい抜けの良い音も、この中域のカーブが大きく効いています。"),
   sch: function () {
     /* FMV の実配線。TREBLE / BASS / MID のポットが縦に積まれて GND へ落ち、
        出力は TREBLE の摺動子から取る。BASS と MID は摺動子を片端に結んだ可変抵抗。
@@ -2651,7 +2666,7 @@ CATALOG.push({
   viz: function (V, p) {
     var b = box(V, 12, 14), H = this.H(p);
     grid(V, b, 6, 4); bodeAxis(V, b);
-    bode(V, b, function () { return .5; }, CO.dim, -30, 12, 1.4);
+    bode(V, b, function () { return .5; }, CO.ref, -30, 12, 1.4);
     bode(V, b, H, p.c, -30, 12);
     /* 谷の深さを探す (400Hz〜1.6kHz) */
     var lo = 1e9, at = 0;
@@ -2665,7 +2680,7 @@ CATALOG.push({
 CATALOG.push({
   id: "mufftone", cat: "filt", name: N_("ブレンド型トーン (Big Muff)"), sub: "Blend tone control",
   key: "big muff tone scoop blend notch",
-  d: N_("ローパスした信号とハイパスした信号を、ポットで<b>混ぜる比率だけ</b>変える回路。つまみの中央で両方が中途半端に打ち消し合い、中域に谷ができます。片側に振り切ると谷が消えて、素直なローパス／ハイパスになります。"),
+  d: N_("ローパスとハイパスの2つの出力を、ポット1つで<b>混ぜる比率だけ</b>変えるトーン回路です。つまみを中央にすると両方の帯域が重なり合って中域が凹みますが、左右どちらかに振り切ると素直なローパス／ハイパスとして働きます。"),
   sch: function () {
     var k = K("0 0 380 172"), nin = [92, 76], na = [206, 34], nb = [206, 118];
     var i = k.inp(24, 76);
@@ -2702,13 +2717,13 @@ CATALOG.push({
     var d = 20 * Math.log10(lo / ref);
     return { l: T("周波数特性"), r: d < -1 ? T("谷 ") + d.toFixed(1) + " dB @ " + Math.round(at) + "Hz" : T("谷はほぼ無い") };
   },
-  tryIt: N_("コンデンサ1個と抵抗1個とポット1個。Rosso なら3部品で組めます")
+  tryIt: N_("コンデンサ・抵抗・ポット各1個の計3部品で組めます")
 });
 
 CATALOG.push({
   id: "wah", cat: "filt", name: N_("ワウ (可変バンドパス)"), sub: "Wah / swept band-pass",
   key: "wah cry baby inductor band pass sweep",
-  d: N_("インダクタとコンデンサで作った共振点を、ペダルで<b>周波数ごと移動させる</b>型。山が高い(Qが高い)ほど「クワッ」と鳴き、低いと単なるトーン変化になります。オートワウは、この位置を足ではなく入力の音量で動かしているだけです。"),
+  d: N_("インダクタとコンデンサで作った共振ピークを、ペダル操作で<b>周波数軸に沿って動かす</b>回路です。ピークが鋭い（Qが高い）ほどワウらしい「クワッ」という鳴きになり、低いと穏やかなトーン変化になります。オートワウは、このピーク位置を足ではなく入力音量で動かしています。"),
   sch: function () {
     var k = K("0 0 380 190"), nin = [140, 48], nres = [214, 48], ng = [214, 150];
     var i = k.inp(24, 48), b = k.buf(88, 48);
@@ -2736,7 +2751,7 @@ CATALOG.push({
     grid(V, b, 6, 4); bodeAxis(V, b);
     for (var i = 0; i <= 4; i++) {
       var ff = 420 * Math.pow(2200 / 420, i / 4);
-      bode(V, b, (function (x) { return function (f) { return mBP(f, x, q) * Math.sqrt(q); }; })(ff), CO.dim, -34, 16, 1.2);
+      bode(V, b, (function (x) { return function (f) { return mBP(f, x, q) * Math.sqrt(q); }; })(ff), CO.ref, -34, 16, 1.2);
     }
     bode(V, b, function (f) { return mBP(f, f0, q) * Math.sqrt(q); }, p.c, -34, 16);
     return { l: T("掃引するバンドパス"), r: T("山 ") + (f0 >= 1000 ? (f0 / 1000).toFixed(2) + "kHz" : Math.round(f0) + "Hz") };
@@ -2747,7 +2762,7 @@ CATALOG.push({
 CATALOG.push({
   id: "sallen", cat: "filt", name: N_("サレンキー (アクティブ2次)"), sub: "Sallen-Key filter",
   key: "sallen key active filter 12dB octave resonance",
-  d: N_("オペアンプ1個で2次のフィルタを作る型。減衰は<b>1オクターブあたり12dB</b>と急で、Q を上げると遮断点に山が立ちます。シンセの VCF やアンプシミュレータのスピーカー模擬など、「はっきり切りたい」ところに使います。"),
+  d: N_("オペアンプ1個で作る2次のアクティブフィルタです。減衰が<b>1オクターブあたり12dB</b>と急で、Q を上げると遮断周波数付近にピークが立ちます。シンセサイザーの VCF やキャビネット模擬など、帯域をしっかり切りたい場面で使われます。"),
   sch: function () {
     var k = K("0 0 380 172"), n1 = [140, 76], n2 = [214, 76], no = [316, 65], nf = [316, 38];
     var i = k.inp(20, 76), r1 = k.r(80, 76), r2 = k.r(176, 76);
@@ -2769,7 +2784,7 @@ CATALOG.push({
   viz: function (V, p) {
     var r = twoUp(V, 12, 14, 14), fc = p.fc, q = p.q;
     grid(V, r[0], 6, 4); bodeAxis(V, r[0]);
-    bode(V, r[0], function (f) { return mLP(f, fc); }, CO.dim, -40, 18, 1.5);
+    bode(V, r[0], function (f) { return mLP(f, fc); }, CO.ref, -40, 18, 1.5);
     bode(V, r[0], function (f) { return mLP2(f, fc, q); }, p.c, -40, 18);
     grid(V, r[1], 8, 4); zero(V, r[1]);
     var s = mapSig(inSig(.9), function (x) { return clamp(x * 4, -.8, .8); });
@@ -2783,7 +2798,7 @@ CATALOG.push({
 CATALOG.push({
   id: "postlp", cat: "filt", name: N_("歪みの後のローパス"), sub: "Post-clip low-pass",
   key: "tone control after distortion fizz harshness",
-  d: N_("クリップは高い倍音まで一気に作ります。そのままだと耳に刺さるので、<b>歪ませた直後に落とす</b>のが定石。ファズやディストーションのトーンつまみが「効く」のは、削っている対象が原音ではなく自分で作った倍音だからです。"),
+  d: N_("波形をクリップさせると高い倍音が一気に増えます。そのままだと耳に刺さるため、<b>歪ませた直後に高域を落とす</b>のが定石です。ファズやディストーションのトーンつまみがはっきり効くのは、原音ではなく歪みで作った倍音を調整しているためです。"),
   sch: function () {
     var k = K("0 0 380 142"), n = [264, 56];
     var i = k.inp(22, 56), bx = k.box(108, 56, 72, 42, "CLIP"), rr = k.r(196, 56, 0, "R");
@@ -2821,7 +2836,7 @@ CATALOG.push({
 CATALOG.push({
   id: "bbd", cat: "mod", name: N_("BBD (バケツリレー素子)"), sub: "Bucket-brigade device",
   key: "MN3007 MN3005 BBD delay bucket brigade clock",
-  d: N_("コンデンサを何百段も並べ、クロックごとに電荷を隣へ受け渡す遅延素子。<b>遅延時間はクロック周波数で決まります</b>。クロックを下げれば長く遅れますが、同時に標本化も粗くなって高域が落ち、折り返しノイズが出る。この「下げると曇る」性質が、BBD の音そのものです。"),
+  d: N_("多数のコンデンサを並べ、クロックに合わせて電荷を次々へ送るアナログ遅延素子です。<b>遅延時間はクロック周波数で決まります</b>。クロックを下げるほど長く遅らせられますが、サンプリングが粗くなって高域が落ち、折り返しノイズも出やすくなります。この「遅くするほど少し曇る」質感が BBD ならではの音につながります。"),
   sch: function () {
     var k = K("0 0 380 158");
     var i = k.inp(24, 52), bd = k.box(160, 52, 172, 52, "BBD", T("1024段")), t = k.outp(330, 52);
@@ -2843,13 +2858,13 @@ CATALOG.push({
     wave(V, b, o, p.c, 2.2, 1, true);
     return { l: T("階段状に標本化されて遅れる"), r: T("遅延 ") + (dly * 1000).toFixed(1) + "ms" + T(" ・ ") + T("上限 ") + (fnyq / 1000).toFixed(0) + "kHz" };
   },
-  tryIt: N_("「BBD素子」に MN3007 / MN3005 / MN3207 があります。クロックドライバは MN3101")
+  tryIt: N_("「BBD素子」には MN3007 / MN3005 / MN3207、クロックドライバには MN3101 が入っています")
 });
 
 CATALOG.push({
   id: "chorus", cat: "mod", name: N_("コーラス"), sub: "Chorus",
   key: "chorus CE-2 CE-1 BBD LFO detune comb",
-  d: N_("短い遅延(15〜30ms)を LFO でゆっくり伸縮させ、原音と混ぜる型。混ぜた瞬間に<b>櫛状の谷</b>ができ、それが遅延と一緒に動くので音が揺れて広がります。遅延そのものにはドップラーで軽い音程のずれも乗り、これが「厚み」の正体です。"),
+  d: N_("15〜30ms ほどの短い遅延を LFO でゆっくり伸縮させ、原音と混ぜる回路です。混ぜ合わせることで周波数特性に<b>櫛状の谷</b>ができ、それが揺れ動くことで広がりのある音になります。さらに遅延時間が動くことでわずかなピッチの揺れも生じ、音に厚みが出ます。"),
   sch: function () {
     var k = K("0 0 380 176"), nin = [76, 60];
     var i = k.inp(22, 60);
@@ -2873,7 +2888,7 @@ CATALOG.push({
     var mod = Math.sin(2 * Math.PI * p.rate * p.t);
     var tau = (0.018 + 0.010 * p.dep * mod);
     grid(V, b, 1, 4); linAxis(V, b, FMAX);
-    linPlot(V, b, function (f) { var c = Math.cos(2 * Math.PI * f * 0.018); return Math.sqrt(2 + 2 * c) / 2; }, CO.dim, FMAX, -26, 8, 1.3);
+    linPlot(V, b, function (f) { var c = Math.cos(2 * Math.PI * f * 0.018); return Math.sqrt(2 + 2 * c) / 2; }, CO.ref, FMAX, -26, 8, 1.3);
     linPlot(V, b, function (f) { var c = Math.cos(2 * Math.PI * f * tau); return Math.sqrt(2 + 2 * c) / 2; }, p.c, FMAX, -26, 8);
     return { l: T("原音と混ぜてできる櫛の谷"), r: T("遅延 ") + (tau * 1000).toFixed(1) + " ms" };
   },
@@ -2883,7 +2898,7 @@ CATALOG.push({
 CATALOG.push({
   id: "flanger", cat: "mod", name: N_("フランジャー"), sub: "Flanger",
   key: "flanger feedback comb jet sweep short delay",
-  d: N_("コーラスより短い遅延(0.5〜5ms)を使い、さらに<b>出力を入口へ戻します</b>。帰還があるぶん谷が深く鋭くなり、山も立つ。ジェット機が通り過ぎるような音になるのは、この鋭い櫛が周波数軸を上下に走るからです。"),
+  d: N_("コーラスよりさらに短い遅延（0.5〜5ms）を使い、<b>出力を再び入力へ戻す（フィードバックする）</b>回路です。帰還をかけることで櫛の谷が深く鋭くなり、ピークもはっきり立ちます。この鋭いピークと谷が周波数軸を上下することで、ジェット機のような独特のうねりが生まれます。"),
   sch: function () {
     var k = K("0 0 380 182"), nin = [60, 50], nwet = [262, 104];
     var i = k.inp(22, 50);
@@ -2924,7 +2939,7 @@ CATALOG.push({
 CATALOG.push({
   id: "vibrato", cat: "mod", name: N_("ビブラート"), sub: "Vibrato",
   key: "vibrato VB-2 pitch modulation wet only",
-  d: N_("コーラスから<b>原音を抜いたもの</b>。混ぜないので櫛の谷はできず、代わりに遅延が伸縮するぶんの音程の揺れだけが残ります。同じ回路でも原音を混ぜるかどうかで、コーラスにもビブラートにもなる — その分かれ目がこの型です。"),
+  d: N_("コーラス回路から<b>原音を抜いた構成</b>です。原音と混ぜないため櫛状の谷はできず、遅延が伸び縮みすることによるピッチの揺れだけが出力されます。同じ回路でも、原音を混ぜればコーラス、混ぜなければビブラートになります。"),
   sch: function () {
     var k = K("0 0 380 152");
     var i = k.inp(24, 52), bd = k.box(170, 52, 160, 46, "BBD", T("遅延を伸縮させる")), t = k.outp(340, 52);
@@ -2950,7 +2965,7 @@ CATALOG.push({
       var ph = 2 * Math.PI * 2 * tt + (cents / 100) * Math.sin(2 * Math.PI * p.rate * (p.t + tt * .05)) * 2.4;
       o[i] = Math.sin(ph) * .86 + Math.sin(2 * ph) * .1;
     }
-    wave(V, b, base, CO.dim, 1.6, 1);
+    wave(V, b, base, CO.ref, 1.6, 1);
     wave(V, b, o, p.c, 2.3, 1, true);
     return { l: T("音程だけが揺れる"), r: "± " + cents.toFixed(0) + T(" セント") };
   },
@@ -2960,7 +2975,7 @@ CATALOG.push({
 CATALOG.push({
   id: "phaser", cat: "mod", name: N_("フェイザー (オールパス)"), sub: "Phaser / all-pass",
   key: "phase 90 phaser all pass stages notch JFET OTA",
-  d: N_("振幅は変えずに<b>位相だけをずらす</b>オールパス段を何段も重ね、最後に原音と足す。位相が180°ずれた周波数で打ち消し合って谷ができます。<b>段数の半分だけ谷ができる</b>ので、2段なら1つ、4段なら2つ。段数が多いほど「うねり」が濃くなります。"),
+  d: N_("音量は変えずに<b>位相だけをずらす</b>オールパスフィルタを複数段つなぎ、最後に原音と足し合わせる回路です。位相が180°ずれた周波数で打ち消し合って谷ができます。<b>段数の半分だけ谷ができる</b>ため、2段なら1つ、4段なら2つとなり、段数が増えるほど深いうねりになります。"),
   sch: function () {
     var k = K("0 0 380 154"), nin = [50, 44];
     var i = k.inp(20, 44);
@@ -3002,7 +3017,7 @@ CATALOG.push({
 CATALOG.push({
   id: "tremolo", cat: "mod", name: N_("トレモロ"), sub: "Tremolo",
   key: "tremolo amplitude modulation LFO optocoupler LDR",
-  d: N_("音量そのものを LFO で上下させる、いちばん素朴な変調。<b>周波数も位相もいじりません</b>。光る素子と CdS セルで抵抗を揺らす方式は角が丸く、トランジスタで直接切る方式は角が立つ — 波形の形がそのまま揺れ方の印象になります。"),
+  d: N_("音量そのものを LFO で周期的に上下させるシンプルな変調回路です。<b>周波数や位相は変えません</b>。発光素子と CdS セルで抵抗値を変える方式はなめらかに揺れ、トランジスタで直接オン・オフする方式は歯切れよく切れます。LFO 波形の形がそのまま揺れ方に表れます。"),
   sch: function () {
     var k = K("0 0 380 168"), n = [200, 50];
     var i = k.inp(24, 50), rr = k.r(108, 50), t = k.outp(320, 50);
@@ -3032,7 +3047,7 @@ CATALOG.push({
       var car = Math.sin(2 * Math.PI * 26 * i / NS);
       o[i] = car * env; up[i] = env; dn[i] = -env;
     }
-    wave(V, b, up, CO.dim, 1.5, 1); wave(V, b, dn, CO.dim, 1.5, 1);
+    wave(V, b, up, CO.ctrl, 1.5, 1); wave(V, b, dn, CO.ctrl, 1.5, 1);
     wave(V, b, o, p.c, 1.9, 1, true);
     return { l: T("振幅だけが上下する"), r: T("最小 ") + Math.round((1 - p.dep) * 100) + " %" };
   },
@@ -3042,7 +3057,7 @@ CATALOG.push({
 CATALOG.push({
   id: "delay", cat: "mod", name: N_("ディレイ (帰還付き)"), sub: "Delay with feedback",
   key: "delay echo repeats feedback PT2399 BBD",
-  d: N_("遅らせた音を原音に足し、その一部をもう一度入口へ戻す。<b>戻す量が繰り返しの回数を決めます</b>。1.0 を超えると減らずに増え続けて発振します。BBD やアナログ IC では戻すたびに高域が落ちるので、繰り返すほど遠くなっていきます。"),
+  d: N_("遅らせた音を原音に足しつつ、その一部を再び入力へ戻す回路です。<b>戻す量（フィードバック）で繰り返しの回数が決まり</b>、1.0 を超えると音が減衰せず発振します。BBD やアナログ IC を使ったディレイでは、繰り返すたびに高域が少しずつ落ちて音が奥へ引いていきます。"),
   sch: function () {
     var k = K("0 0 380 182"), nin = [60, 46], nwet = [262, 100];
     var i = k.inp(22, 46);
@@ -3074,20 +3089,20 @@ CATALOG.push({
       if (t > span || amp < .012) break;
       n++;
       var x = b.x + b.w * t / span, h = amp * (b.h * .66);
-      var col = p.dark ? "rgba(124,130,144," + (0.45 + 0.55 * (p.dark ? Math.pow(p.fb, k) : 1)) + ")" : p.c;
-      stroke(V, [[x, base], [x, base - h]], k === 0 ? "#9aa5b8" : p.c, k === 0 ? 2.6 : 2.2, k === 0 ? 1 : Math.max(.25, amp), true);
+      var col = p.dark ? "rgba(138,138,138," + (0.45 + 0.55 * (p.dark ? Math.pow(p.fb, k) : 1)) + ")" : p.c;
+      stroke(V, [[x, base], [x, base - h]], k === 0 ? CO.inn : p.c, k === 0 ? 2.6 : 2.2, k === 0 ? 1 : Math.max(.25, amp), true);
       if (p.dark) { g.save(); g.globalAlpha = .3 * amp; g.restore(); }
     }
     tick(V, b.x + b.w - 4, base + 10, "2.6 s", "right");
     return { l: T("繰り返しの減り方"), r: T("聞こえる回数 ") + n + T(" 回") };
   },
-  tryIt: N_("「ディレイIC」に PT2399。BBD で組むなら MN3005 とクロックドライバの組み合わせです")
+  tryIt: N_("「ディレイIC」の PT2399、または BBD で組むなら MN3005 とクロックドライバの組み合わせが使えます")
 });
 
 CATALOG.push({
   id: "ringmod", cat: "mod", name: N_("リングモジュレータ"), sub: "Ring modulator",
   key: "ring modulator diode ring transformer sidebands",
-  d: N_("入力に別の発振波形を<b>掛け算</b>する。出てくるのは元の音でも搬送波でもなく、その和と差の周波数だけ。倍音の関係が壊れるので音程感が消え、金属的・鐘のような音になります。ダイオード4本とトランス2個で作れます。"),
+  d: N_("入力信号と別の発振波形を<b>掛け合わせる</b>回路です。出力には元の音も発振音もそのままは出ず、両者の和と差の周波数だけが現れます。倍音の整数比が崩れるため音程感が薄れ、鐘のような金属的な響きになります。ダイオード4本とトランス2個でも組めます。"),
   sch: function () {
     var k = K("0 0 380 180");
     var i = k.inp(22, 60), mu = k.box(128, 60, 84, 46, "×", T("掛け算")), t = k.outp(250, 60);
@@ -3141,7 +3156,7 @@ CATALOG.push({
 CATALOG.push({
   id: "comp", cat: "dyn", name: N_("コンプレッサー"), sub: "Compressor",
   key: "compressor OTA VCA SSM2164 NE570 sustain ratio",
-  d: N_("入力の音量を検出し、その値で増幅率を下げる。しきい値より上を <code>1/レシオ</code> に圧縮するので、<b>大きい音だけが抑えられ、小さい音との差が縮みます</b>。結果として減衰が伸びる — サステインが増えて聴こえるのは、音が大きくなったからではありません。"),
+  d: N_("入力の音量を検出し、その大きさに応じてゲインを下げる回路です。しきい値を超えた分を <code>1/レシオ</code> に圧縮するため、<b>大きい音だけが抑えられて小さい音との音量差が縮まります</b>。その結果として音が長く伸びるように聴こえます。"),
   sch: function () {
     var k = K("0 0 380 176"), nout = [252, 50];
     var i = k.inp(22, 50), vca = k.box(156, 50, 108, 44, "VCA", T("増幅率を外から"));
@@ -3168,7 +3183,7 @@ CATALOG.push({
       pts.push([r[0].x + r[0].w * (db + 60) / 60, r[0].y + r[0].h * (1 - (f(db) + 60) / 60)]);
       ref.push([r[0].x + r[0].w * (db + 60) / 60, r[0].y + r[0].h * (1 - (db + 60) / 60)]);
     }
-    stroke(V, ref, CO.dim, 1.4, 1); stroke(V, pts, p.c, 2.4, 1, true);
+    stroke(V, ref, CO.ref, 1.4, 1); stroke(V, pts, p.c, 2.4, 1, true);
     /* 右: 弾いた音の減衰。圧縮すると尻尾が持ち上がる */
     grid(V, r[1], 8, 4); zero(V, r[1], .96);
     var raw = [], cmp = [];
@@ -3187,7 +3202,7 @@ CATALOG.push({
 CATALOG.push({
   id: "envdet", cat: "dyn", name: N_("エンベロープ検出"), sub: "Envelope follower",
   key: "envelope follower attack release rectifier auto wah",
-  d: N_("信号を整流してコンデンサで平滑し、<b>音量を直流電圧に変える</b>回路。コンプもオートワウもノイズゲートも、入口はこれです。充電の速さがアタック、放電の速さがリリース。速すぎると波形に追従して歪み、遅すぎると効き始めが間に合いません。"),
+  d: N_("信号を整流してコンデンサでならし、<b>音量の変化を直流電圧に変換する</b>回路です。コンプレッサーやオートワウ、ノイズゲートの制御段に使われます。充電の速さがアタック、放電の速さがリリースになり、速すぎると波形自体に追従して歪み、遅すぎると反応が遅れます。"),
   sch: function () {
     var k = K("0 0 380 152"), n1 = [150, 56], n2 = [230, 56];
     var i = k.inp(22, 56), dd = k.d(90, 56, 0), t = k.outp(340, 56);
@@ -3228,7 +3243,7 @@ CATALOG.push({
 CATALOG.push({
   id: "gate", cat: "dyn", name: N_("ノイズゲート"), sub: "Noise gate",
   key: "noise gate threshold hiss hum sustain cut",
-  d: N_("エンベロープがしきい値を下回ったら音を切る。ハイゲインのノイズを黙らせる代わりに、<b>減衰の尻尾も一緒に切ります</b>。しきい値を上げるほど静かになり、同時に音が短くなる — このトレードオフは回避できません。"),
+  d: N_("検出した音量がしきい値を下回ったら出力を遮断する回路です。ハイゲイン時のノイズを抑えられる反面、<b>音の減衰の最後も一緒に途切れます</b>。しきい値を上げるほど無音時は静かになりますが、その分サステインも短くなります。"),
   sch: function () {
     var k = K("0 0 380 162"), nin = [66, 50];
     var i = k.inp(22, 50);
@@ -3260,7 +3275,7 @@ CATALOG.push({
       out.push([b.x + b.w * i / N, b.y + b.h * .94 - amp * g * b.h * .84]);
     }
     var ty = b.y + b.h * .94 - th * b.h * .84;
-    stroke(V, [[b.x, ty], [b.x + b.w, ty]], "rgba(255,209,102,.45)", 1.2, 1);
+    stroke(V, [[b.x, ty], [b.x + b.w, ty]], CO.ctrl, 1.2, 1);
     stroke(V, raw, CO.dim, 1.5, 1); stroke(V, out, p.c, 2.4, 1, true);
     return { l: T("しきい値 と 切れる位置"), r: cut > 0 ? T("残る長さ ") + (cut / 1000).toFixed(2) + T(" 秒") : T("切れない") };
   },
@@ -3273,7 +3288,7 @@ CATALOG.push({
 CATALOG.push({
   id: "bias", cat: "pwr", name: N_("バイアス分圧"), sub: "Bias divider",
   key: "bias divider operating point clipping asymmetry",
-  d: N_("抵抗2本で電源を分け、増幅素子の入力を「何も入力が無いときの電圧」に固定する。<b>この一点で歪み方が決まります</b>。真ん中に置けば上下対称に潰れ、ずらせば片側だけ先に頭打ちになる。ファズのバイアス調整はこの分圧比を触っています。"),
+  d: N_("抵抗2本で電源電圧を分け、無入力時の基準電圧を決める回路です。<b>この動作点の位置で歪み方が変わります</b>。電源の中央に置けば上下対称にクリップし、上下にずらすと片側だけ先に頭打ちになります。ファズのバイアス調整ノブは、この分圧比を動かしています。"),
   sch: function () {
     var k = K("0 0 380 212"), nb = [150, 114];
     var v1 = k.vcc(150, 18), r1 = k.r(150, 58, 90, "R1"), r2 = k.r(150, 148, 90, "R2");
@@ -3299,11 +3314,11 @@ CATALOG.push({
     var g = V.g;
     /* 電源レールと動作点 */
     var top = b.y + 6, bot = b.y + b.h - 6, mid = bot - (bot - top) * p.b;
-    stroke(V, [[b.x, top], [b.x + b.w, top]], "rgba(255,74,94,.35)", 1.3);
-    stroke(V, [[b.x, bot], [b.x + b.w, bot]], "rgba(255,74,94,.35)", 1.3);
+    stroke(V, [[b.x, top], [b.x + b.w, top]], CO.pwr, 1.3);
+    stroke(V, [[b.x, bot], [b.x + b.w, bot]], CO.pwr, 1.3);
     stroke(V, [[b.x, mid], [b.x + b.w, mid]], "rgba(255,255,255,.16)", 1, 1);
-    tick(V, b.x + 4, top + 8, "+9V", "left", "#c86a76");
-    tick(V, b.x + 4, bot - 8, "0V", "left", "#c86a76");
+    tick(V, b.x + 4, top + 8, "+9V", "left", CO.pwrTxt);
+    tick(V, b.x + 4, bot - 8, "0V", "left", CO.pwrTxt);
     var pts = [], s = inSig(1);
     for (var i = 0; i < NS; i++) {
       var v = clamp(p.b * 9 + s[i] * A, 0, 9);
@@ -3319,7 +3334,7 @@ CATALOG.push({
 CATALOG.push({
   id: "vref", cat: "pwr", name: N_("仮想GND (単電池動作)"), sub: "Virtual ground",
   key: "virtual ground vref single supply 4.5V bias",
-  d: N_("オペアンプは本来プラスとマイナスの電源を欲しがりますが、エフェクターの電池は9Vが1本きり。そこで<b>電源の半分の電圧を作り、そこを「0V」ということにします</b>。ここが真ん中からずれると、片側の余裕だけが減ります。パスコンを付けないと電源のノイズが全部ここから入ります。"),
+  d: N_("オペアンプは本来プラスとマイナスの両電源で動作しますが、エフェクターでは9V電池1本で動かすことがほとんどです。そこで<b>電源電圧の半分（4.5V）を作り、そこを基準の「0V」として扱います</b>。基準が中央からずれると片側だけヘッドルームが狭くなり、パスコンを省くと電源ノイズがそのまま乗ってしまいます。"),
   sch: function () {
     var k = K("0 0 380 196"), n = [120, 100], nb = [180, 100];
     var v = k.vcc(120, 20), r1 = k.r(120, 60, 90, "R"), r2 = k.r(120, 140, 90, "R");
@@ -3338,11 +3353,11 @@ CATALOG.push({
   viz: function (V, p) {
     var b = box(V, 12, 14);
     var top = b.y + 6, bot = b.y + b.h - 6;
-    stroke(V, [[b.x, top], [b.x + b.w, top]], "rgba(255,74,94,.35)", 1.3);
-    stroke(V, [[b.x, bot], [b.x + b.w, bot]], "rgba(255,74,94,.35)", 1.3);
+    stroke(V, [[b.x, top], [b.x + b.w, top]], CO.pwr, 1.3);
+    stroke(V, [[b.x, bot], [b.x + b.w, bot]], CO.pwr, 1.3);
     var my = bot - (bot - top) * p.vr / 9;
     stroke(V, [[b.x, my], [b.x + b.w, my]], "rgba(255,255,255,.2)", 1.2);
-    tick(V, b.x + b.w - 4, my - 9, "Vref " + p.vr.toFixed(1) + "V", "right", "#9aa5b8");
+    tick(V, b.x + b.w - 4, my - 9, "Vref " + p.vr.toFixed(1) + "V", "right", "#c9c9c9");
     var pts = [], s = inSig(1);
     for (var i = 0; i < NS; i++) {
       var v = clamp(p.vr + s[i] * p.amp, 0, 9);
@@ -3358,7 +3373,7 @@ CATALOG.push({
 CATALOG.push({
   id: "decouple", cat: "pwr", name: N_("デカップリング"), sub: "Power supply decoupling",
   key: "decoupling bypass capacitor ripple hum power filter",
-  d: N_("電源から回路へ入る直前に、抵抗1本とコンデンサ1個でローパスを作る。電源のリップルやノイズはここで削られます。<b>付け忘れると、ハムが直接信号に乗ります</b>。段ごとに分けて入れると、前段の電流変動が後段を揺らすのも止められます。"),
+  d: N_("電源から回路へ入る手前に、抵抗1本とコンデンサ1個でローパスフィルタを入れる構成です。電源のリップルやノイズをここで落とすため、<b>省くとハムノイズがそのまま音に乗ります</b>。増幅段ごとに分けて入れておくと、ある段の電流変動が別の段へ回り込むのも防げます。"),
   sch: function () {
     var k = K("0 0 380 158"), n = [190, 56];
     var v = k.vcc(72, 22, "+9V"), rr = k.r(130, 56, 0, "R");
@@ -3396,7 +3411,7 @@ CATALOG.push({
 CATALOG.push({
   id: "starve", cat: "pwr", name: N_("電圧スターブ"), sub: "Voltage starve / sag",
   key: "starve sag dying battery voltage bias gate splat",
-  d: N_("電源電圧をわざと下げる。振れる幅が減るので<b>早く潰れ、同時にバイアスも一緒に下がって非対称になります</b>。電池が減ったファズの「ブツブツ切れる」音はこれ。単に音量が落ちるのではなく、潰れ方そのものが変わるのが要点です。"),
+  d: N_("電源電圧をわざと低くして動かす手法です。信号が振れる余裕が減って<b>早い段階からクリップするうえ、バイアス点も下がって非対称な歪みになります</b>。電池が減りかけたファズ特有のブツブツした音もこの状態です。単に音量が下がるのではなく、歪みの質感自体が変わります。"),
   sch: function () {
     var k = K("0 0 380 180"), n = [220, 50];
     var v = k.vcc(60, 20, "+9V"), pv = k.pot(150, 50, 0, "STARVE");
@@ -3438,7 +3453,7 @@ CATALOG.push({
 CATALOG.push({
   id: "tube", cat: "amp", name: N_("真空管のソフトクリップ"), sub: "Triode overdrive",
   key: "12AX7 triode tube preamp grid conduction",
-  d: N_("三極管のプレート電流は格子電圧の <code>3/2</code> 乗に比例します。この曲がった特性そのものが歪みで、<b>上下で潰れ方が違います</b>。振幅が大きくなると格子が電流を引き始めて上側が急に頭打ちになり、下側は電流が0になって伸び切る。偶数次が多いのはこの非対称のためです。"),
+  d: N_("三極管のプレート電流はグリッド電圧の <code>3/2</code> 乗に比例します。この曲がった特性そのものが歪みを生み、<b>上下でクリップの仕方が変わります</b>。振幅が大きくなるとグリッド電流が流れて上側が急に頭打ちになり、下側は電流が0に達してなだらかに止まります。偶数次倍音が多いのはこの非対称性によるものです。"),
   sch: function () {
     var k = K("0 0 380 262"), nOut = [180, 92], ng = [120, 114], nk = [180, 172];
     var v = k.vcc(180, 18), rp = k.r(180, 56, 90, "Rp"), q = k.tri(180, 112);
@@ -3476,7 +3491,7 @@ CATALOG.push({
 CATALOG.push({
   id: "loadline", cat: "amp", name: N_("プレート負荷線"), sub: "Plate load line",
   key: "load line operating point 12AX7 plate curves bias",
-  d: N_("プレート抵抗を流れる電流が、そのままプレート電圧を下げます。<code>Va = B+ − Ia·Rp</code> という直線と、球のプレート特性が交わるところが動作点。<b>ゲインも、上下どちらに先に潰れるかも、この一点で決まります</b>。曲線は 12AX7 の Koren モデル — アプリ本体が解いているのと同じ式です。"),
+  d: N_("プレート抵抗を流れる電流によってプレート電圧が下がります。<code>Va = B+ − Ia·Rp</code> の負荷線と真空管のプレート特性曲線が交わる点が動作点になり、<b>ゲインの大きさも上下どちらが先にクリップするかもここで決まります</b>。図の曲線には、アプリ本体と同じ 12AX7 の Koren モデルを使っています。"),
   sch: function () {
     var k = K("0 0 380 262"), nOut = [180, 92], ng = [120, 114], nk = [180, 172];
     var v = k.vcc(180, 18, "B+"), rp = k.r(180, 56, 90, "Rp"), q = k.tri(180, 112);
@@ -3503,12 +3518,12 @@ CATALOG.push({
     for (var g = 0; g >= -5; g--) {
       var pts = [];
       for (var i = 0; i <= 90; i++) { var va = p.bp * i / 90; pts.push([X(va), Y(korenIa(va, g))]); }
-      stroke(V, pts, CO.dim, 1.2, .8);
+      stroke(V, pts, CO.ref, 1.2, .8);
     }
     var cur = [];
     for (var j = 0; j <= 90; j++) { var v2 = p.bp * j / 90; cur.push([X(v2), Y(korenIa(v2, p.vg))]); }
     stroke(V, cur, p.c, 1.9, 1, true);
-    stroke(V, [[X(0), Y(imax)], [X(p.bp), Y(0)]], "#8792a8", 1.5, 1);
+    stroke(V, [[X(0), Y(imax)], [X(p.bp), Y(0)]], "#8a8a8a", 1.5, 1);
     var op = korenOp(p.bp, rp, p.vg);
     var g2 = V.g;
     g2.save(); g2.fillStyle = p.c; g2.shadowColor = p.c; g2.shadowBlur = 10;
@@ -3524,7 +3539,7 @@ CATALOG.push({
 CATALOG.push({
   id: "cathodecap", cat: "amp", name: N_("カソードバイパスコンデンサ"), sub: "Cathode bypass cap",
   key: "cathode bypass capacitor 25uF 0.68uF gain shelf marshall fender",
-  d: N_("カソード抵抗に並列に入れる1個。無いとカソードの電位が信号で揺れて<b>自分で負帰還がかかり</b>、ゲインが <code>1/(1+gm·Rk)</code> に落ちます。容量は「どの周波数から本来のゲインに戻るか」を決める。Fender の 25µF は下まで全部戻し、Marshall の 0.68µF は低音だけ帰還を残して締める — つまみではなく<b>この1個</b>が性格を決めています。"),
+  d: N_("カソード抵抗と並列に入れるコンデンサです。これが無いとカソード電位が信号に合わせて揺れて<b>自己負帰還がかかり</b>、ゲインが <code>1/(1+gm·Rk)</code> に下がります。容量によって「どの周波数からゲインを戻すか」が決まり、Fender の 25µF は低域までしっかり増幅し、Marshall の 0.68µF は低域だけ帰還を残して引き締まった音にします。<b>このコンデンサ1本</b>でアンプのキャラクターが大きく変わります。"),
   sch: function () {
     var k = K("0 0 380 242"), nOut = [180, 92], nk = [180, 152];
     var v = k.vcc(180, 18, "B+"), rp = k.r(180, 56, 90, "Rp"), q = k.tri(180, 112);
@@ -3555,7 +3570,7 @@ CATALOG.push({
   viz: function (V, p) {
     var b = box(V, 12, 14), H = this.H(p), full = 1;
     grid(V, b, 6, 4); bodeAxis(V, b);
-    bode(V, b, function () { return full; }, CO.dim, -18, 4, 1.4);
+    bode(V, b, function () { return full; }, CO.ref, -18, 4, 1.4);
     bode(V, b, H, p.c, -18, 4);
     var lowDb = 20 * Math.log10(H(20) / full);
     var rp2 = 1 / GM12AX7, fc = 1 / (2 * Math.PI * p.cv * 1e-6 * (p.rk * rp2 / (p.rk + rp2)));
@@ -3567,7 +3582,7 @@ CATALOG.push({
 CATALOG.push({
   id: "gridstop", cat: "amp", name: N_("グリッドストッパとブロッキング歪み"), sub: "Grid stopper / blocking",
   key: "grid stopper blocking distortion farting out coupling cap charge",
-  d: N_("グリッドに直列に入れる抵抗。寄生発振を止めるのが本来の役目ですが、もう一つ大事な仕事があります。強く弾いてグリッドがプラスに振れると<b>グリッドが電流を引き、カップリングコンデンサが充電されます</b>。抵抗が無いと一気に充電され、抜けるまでの数十msだけ球が遮断されて音が途切れる — 「弾いた直後にブツッと詰まる」の正体です。"),
+  d: N_("グリッドと直列に入れる抵抗です。寄生発振を抑えるのが本来の目的ですが、もう一つ重要な役割があります。強く弾いてグリッドがプラスに振れると<b>グリッド電流が流れ、前段のカップリングコンデンサが充電されます</b>。抵抗が無いと一気に充電されてしまい、電荷が抜けるまでの数十msの間、真空管が遮断されて音が詰まったように途切れます。"),
   sch: function () {
     var k = K("0 0 380 226"), ng = [186, 118];
     var i = k.inp(22, 118), cin = k.c(70, 118, 0, "C"), rs = k.r(140, 118, 0);
@@ -3612,7 +3627,7 @@ CATALOG.push({
       if (bias < -1.4 && t > 6) back = t;
     }
     stroke(V, src, CO.dim, 1.4, .9);
-    stroke(V, gv, "rgba(255,110,199,.45)", 1.6, 1);
+    stroke(V, gv, CO.ctrl, 1.6, 1);
     stroke(V, out, p.c, 2.2, 1, true);
     return { l: T("入力 / 張り付いたバイアス / 出力"), r: back > 6 ? T("詰まり ") + back.toFixed(0) + " ms" : T("詰まらない") };
   },
@@ -3622,7 +3637,7 @@ CATALOG.push({
 CATALOG.push({
   id: "cathfollow", cat: "amp", name: N_("カソードフォロワ"), sub: "Cathode follower",
   key: "cathode follower tone stack driver marshall V2b",
-  d: N_("プレートを直接 B+ につなぎ、出力をカソードから取る形。ゲインは1弱ですが出力インピーダンスが <code>1/gm</code> 程度まで下がるので、<b>損失の大きいトーンスタックを鈍らせずに駆動できます</b>。Marshall の2段目後半がこれ。振幅が大きいとグリッドが電流を引いて上側だけ独特に潰れ、それも音の一部になっています。"),
+  d: N_("プレートを B+ 電源に直結し、カソードから出力を取り出すバッファ回路です。ゲインは1倍弱ですが、出力インピーダンスが <code>1/gm</code> 程度まで下がるため、<b>負荷の重いトーンスタックも高域を落とさずに駆動できます</b>。Marshall の2段目後半にも使われており、大きい信号が入るとグリッド電流で上側が独特のクリップを起こし、それも音色の一部になっています。"),
   sch: function () {
     var k = K("0 0 380 238"), nk = [180, 146];
     var v = k.vcc(180, 22, "B+"), q = k.tri(180, 96);
@@ -3656,7 +3671,7 @@ CATALOG.push({
     var zo = 1 / GM12AX7, loss = p.rl * 1e3 / (p.rl * 1e3 + zo);
     grid(V, r[0], 8, 4); zero(V, r[0]);
     var s = inSig(.9);
-    wave(V, r[0], mapSig(s, function (x) { return x * (p.rl * 1e3 / (p.rl * 1e3 + 40000)); }), CO.dim, 1.7, 1);
+    wave(V, r[0], mapSig(s, function (x) { return x * (p.rl * 1e3 / (p.rl * 1e3 + 40000)); }), CO.ref, 1.7, 1);
     wave(V, r[0], mapSig(s, function (x) { return x * loss; }), p.c, 2.3, 1, true);
     grid(V, r[1], 4, 4); zero(V, r[1]); xy(V, r[1], f, p.c);
     return { l: T("直結との差 と 伝達曲線"), r: T("出力Z 約 ") + Math.round(zo) + "Ω" };
@@ -3667,7 +3682,7 @@ CATALOG.push({
 CATALOG.push({
   id: "ltp", cat: "amp", name: N_("位相反転 (ロングテールペア)"), sub: "Long-tailed pair inverter",
   key: "phase inverter long tailed pair concertina push pull balance",
-  d: N_("プッシュプルの出力段には逆相の2つの信号が要ります。2本の三極管を共通のカソード抵抗(テール)で結ぶと、片方に入れた信号がテールを通じてもう片方に逆相で現れる。<b>テールが小さいほど2本の振幅が揃わなくなり</b>、その差が偶数次として残ります。Marshall がプレート抵抗を 100k と 82k で非対称にしているのは、この差を打ち消すためです。"),
+  d: N_("プッシュプル出力段を駆動するには、互いに逆相の2つの信号が必要です。2本の三極管を共通のカソード抵抗（テール抵抗）でつなぐと、片方に入れた信号がもう片方に逆相で現れます。<b>テール抵抗が小さいほど2出力の振幅に差が出やすく</b>、そのずれが偶数次倍音になります。Marshall がプレート抵抗を 100kΩ と 82kΩ に変えているのは、この振幅差を揃えるためです。"),
   sch: function () {
     var k = K("0 0 380 264"), nt = [190, 180], rail = [190, 26], ng = [98, 118];
     var v = k.vcc(190, 16, "B+");
@@ -3705,7 +3720,7 @@ CATALOG.push({
     grid(V, b, 8, 4); zero(V, b);
     var s = inSig(.82);
     wave(V, b, s, p.c, 2.2, 1, true);
-    wave(V, b, mapSig(s, function (x) { return -x * g; }), "#8792a8", 2.2, 1, true);
+    wave(V, b, mapSig(s, function (x) { return -x * g; }), "rgba(46,230,166,.5)", 2.2, 1, true);
     var err = (g - 1) * 100;
     return { l: T("逆相の2出力"), r: T("振幅差 ") + (err >= 0 ? "+" : "") + err.toFixed(1) + " %" };
   },
@@ -3715,7 +3730,7 @@ CATALOG.push({
 CATALOG.push({
   id: "pwbias", cat: "amp", name: N_("パワー管のバイアス"), sub: "Power tube bias / crossover",
   key: "power tube bias crossover distortion class AB EL34 6L6GC plate dissipation",
-  d: N_("プッシュプルは2本で波の上下を分担します。バイアスが浅い(冷たい)と、ゼロ交差の受け渡しで<b>どちらも導通しない隙間</b>ができ、小音量ほど耳につくクロスオーバー歪みが出る。深く(熱く)すれば隙間は消えてA級寄りになりますが、プレート損失が増えて球の寿命を削ります。<b>音と寿命の取り合いです</b>。"),
+  d: N_("プッシュプル出力段では、2本のパワー管で波形の上下を分担します。バイアスが浅すぎる（コールド）と、波形がゼロを横切るときに<b>両方とも電流が途切れる隙間</b>ができ、小音量で目立つクロスオーバー歪みが発生します。逆に深くする（ホット）と隙間は消えてA級寄りになりますが、プレート損失が増えて球の寿命が短くなります。"),
   sch: function () {
     var k = K("0 -10 380 262");
     var ot = k.xfmrp(258, 140);
@@ -3767,13 +3782,13 @@ CATALOG.push({
     for (var i = 2; i < h.length; i += 2) odd += h[i] * h[i];
     return { l: T("伝達曲線 と 波形"), r: p.idle < 8 ? T("受け渡しに隙間がある") : T("奇数次 ") + (Math.sqrt(odd) / (h[0] || 1) * 100).toFixed(1) + " %" };
   },
-  tryIt: N_("「真空管(パワー)」の EL34 / 6L6GC を2本と、一次センタータップ付きの「OT 6.6k:8Ω」。バイアス電圧を変えるとこの折れ方が動きます")
+  tryIt: N_("「真空管(パワー)」の EL34 や 6L6GC を2本と、一次センタータップ付きの「OT 6.6k:8Ω」で組めます。バイアス電圧を変えると波形のつながり方が変わります")
 });
 
 CATALOG.push({
   id: "opt", cat: "amp", name: N_("出力トランスとインピーダンス整合"), sub: "Output transformer matching",
   key: "output transformer impedance matching taps reflected load primary inductance",
-  d: N_("パワー管が欲しい負荷は数kΩ、スピーカーは8Ω。巻数比の<b>2乗</b>で変換するのが出力トランスです。<code>Z1 = n²·Z2</code> なので、<b>8Ωのタップに16Ωを繋ぐと球から見た負荷は2倍になります</b>。低域は1次インダクタンスで、高域は漏れインダクタンスで落ちる — 帯域はトランスが決めています。"),
+  d: N_("パワー管に必要な負荷は数kΩですが、スピーカーは 8Ω 程度です。その差を巻数比の<b>2乗</b>で変換するのが出力トランスです。<code>Z1 = n²·Z2</code> の関係になるため、<b>8Ω タップに 16Ω のスピーカーをつなぐと、真空管から見た負荷は2倍になります</b>。また、低域は1次インダクタンス、高域は漏れインダクタンスで制限されるため、アンプの帯域特性にも大きく影響します。"),
   sch: function () {
     var k = K("0 0 380 256");
     var ot = k.xfmrt(190, 120);
@@ -3805,7 +3820,7 @@ CATALOG.push({
     var b = box(V, 12, 14), z = this.z(p);
     var fl = z / (2 * Math.PI * p.lp), fh = z / (2 * Math.PI * (p.lp * 0.005));
     grid(V, b, 6, 4); bodeAxis(V, b);
-    bode(V, b, function (f) { return mHP(f, 8000 / (2 * Math.PI * 30)) * mLP(f, 8000 / (2 * Math.PI * .15)); }, CO.dim, -24, 6, 1.4);
+    bode(V, b, function (f) { return mHP(f, 8000 / (2 * Math.PI * 30)) * mLP(f, 8000 / (2 * Math.PI * .15)); }, CO.ref, -24, 6, 1.4);
     bode(V, b, function (f) { return mHP(f, fl) * mLP(f, fh); }, p.c, -24, 6);
     return { l: T("トランスが決める帯域"), r: T("球から見た負荷 ") + (z / 1000).toFixed(1) + "kΩ" + T(" ・ ") + Math.round(fl) + "Hz〜" + (fh / 1000).toFixed(1) + "kHz" };
   },
@@ -3815,7 +3830,7 @@ CATALOG.push({
 CATALOG.push({
   id: "presence", cat: "amp", name: N_("プレゼンス"), sub: "Presence control",
   key: "presence negative feedback treble marshall fender",
-  d: N_("出力トランスから位相反転段へ戻している負帰還の、帰り道にコンデンサを1本入れて高域だけ GND へ逃がす。<b>高域だけ帰還が減る = 高域だけゲインが上がる</b>。トーンつまみが「削る」のに対して、これは「戻す量を減らす」ので、上げると高域の余裕も一緒に減ってざらつきます。"),
+  d: N_("出力トランスから位相反転段へ戻す負帰還の経路にコンデンサを入れ、高域だけ GND へ逃がす回路です。<b>高域だけ負帰還が減るため、その分だけ高域のゲインが上がります</b>。通常のトーンつまみのように帯域を削るのではなく帰還量を減らす仕組みなので、上げると高域が張り出しつつ少しざらついた質感になります。"),
   sch: function () {
     var k = K("0 0 380 244"), nOut = [300, 60], np = [300, 124];
     var pi = k.box(96, 60, 96, 44, T("位相反転"));
@@ -3849,18 +3864,18 @@ CATALOG.push({
   viz: function (V, p) {
     var b = box(V, 12, 14), H = this.H(p);
     grid(V, b, 6, 4); bodeAxis(V, b);
-    bode(V, b, function () { return 30 / (1 + p.b * .9 * 30); }, CO.dim, -6, 22, 1.4);
+    bode(V, b, function () { return 30 / (1 + p.b * .9 * 30); }, CO.ref, -6, 22, 1.4);
     bode(V, b, H, p.c, -6, 22);
     var rise = 20 * Math.log10(H(8000) / H(100));
     return { l: T("帰還を減らした分だけ上がる"), r: T("高域 ") + (rise >= 0 ? "+" : "") + rise.toFixed(1) + " dB" };
   },
-  tryIt: N_("出力トランスの2次側から位相反転段のカソードへ抵抗1本。そこにコンデンサとポットを足すだけです")
+  tryIt: N_("出力トランスの2次側から位相反転段のカソードへ抵抗を1本つなぎ、そこにコンデンサとポットを足すだけで組めます")
 });
 
 CATALOG.push({
   id: "sag", cat: "amp", name: N_("整流管のサグ"), sub: "Rectifier sag",
   key: "sag rectifier GZ34 5Y3GT tube rectifier compression B+ droop",
-  d: N_("整流管は内部抵抗が大きく、電流を引くほど B+ が沈みます。強く弾いた瞬間に電圧が落ち、少し遅れて戻る — <b>電源が勝手にコンプレッサーになる</b>。シリコンダイオードはほとんど沈まないので、同じ回路でも張りが出ます。Rosso の部品DBでは GZ34 と 5Y3GT でこの沈み方が違う値になっています。"),
+  d: N_("整流管は内部抵抗が大きいため、電流を多く引くほど B+ 電源電圧が下がります。強く弾いた瞬間に電圧が沈み、少し遅れて戻るため、<b>電源側で自然なコンプレッションがかかります</b>。シリコンダイオード整流ではほとんど電圧が落ちないため、同じ回路でもハリのある音になります。Rosso の部品DBでも GZ34 と 5Y3GT でこの特性を分けて収録しています。"),
   sch: function () {
     var k = K("0 0 380 226"), nb = [252, 60], nr = [252, 132];
     /* 電源トランスは巻線を長く取る (h=60)。中点を GND へ落とす場所を
@@ -3904,18 +3919,18 @@ CATALOG.push({
       env.push([b.x + b.w * i / N, b.y + b.h - 14 - (b.h - 26) * (Math.max(0, want - idle) / 200) * .9]);
     }
     grid(V, b, 8, 4);
-    stroke(V, env, CO.dim, 1.5, .8);
+    stroke(V, env, CO.ref, 1.5, .8);
     stroke(V, vs, p.c, 2.4, 1, true);
     tick(V, b.x + 4, b.y + 10, "B+ 400V", "left");
     return { l: T("引いた電流 と 沈む B+"), r: T("沈み込み ") + (V0 - lo).toFixed(0) + " V" + T(" ・ ") + T("戻り ") + tau.toFixed(0) + " ms" };
   },
-  tryIt: N_("「電源トランス 250V」は二次に中点があります。中点を接地して「真空管(整流)」の GZ34 へ。5Y3GT に差し替えると沈み方が変わります")
+  tryIt: N_("「電源トランス 250V」の二次側中点を接地し、「真空管(整流)」の GZ34 につなぎます。5Y3GT に差し替えると電圧の沈み方が変わります")
 });
 
 CATALOG.push({
   id: "bplus", cat: "amp", name: N_("B+ ラダー (段間デカップリング)"), sub: "B+ decoupling ladder",
   key: "B+ ladder decoupling motorboating ripple multistage supply",
-  d: N_("多段のアンプは B+ を段ごとに抵抗とコンデンサで分けます。奥の段(初段)ほど深く濾す。分けないと、パワー段が電流を引いた変動が初段まで回り込み、低い周波数で勝手に揺れ始めます(モーターボーティング)。<b>目的は段どうしを切り離すことで、リップル除去はその副産物</b>です。"),
+  d: N_("多段構成のアンプでは、B+ 電源を段ごとに抵抗とコンデンサで分け、初段に近づくほどしっかり平滑します。分けないと、パワー段の大きな電流変動が電源経由で初段に回り込み、低周波で発振（モーターボーティング）を起こします。<b>各段を切り離して干渉を防ぐのが主目的で、リップル除去も同時に行われます</b>。"),
   sch: function () {
     var k = K("0 0 380 184");
     var v = k.vcc(34, 30, "B+");
@@ -3946,11 +3961,11 @@ CATALOG.push({
     for (var i = 0; i < n; i++) {
       var db = 20 * Math.log10(vals[i]), h = Math.max(2, (1 + db / 80) * (b.h - 30));
       var x = b.x + i * (w + gap);
-      g.save(); g.fillStyle = i === 0 ? "#7f8b9e" : p.c; g.globalAlpha = i === 0 ? .5 : .9;
+      g.save(); g.fillStyle = i === 0 ? CO.inn : p.c; g.globalAlpha = i === 0 ? .5 : .9;
       if (g.roundRect) { g.beginPath(); g.roundRect(x, base - h, w, h, [3, 3, 0, 0]); g.fill(); }
       else g.fillRect(x, base - h, w, h);
       g.restore();
-      tick(V, x + w / 2, base + 9, i === 0 ? T("入口") : db.toFixed(0) + "dB", "center", i ? "#8a93a4" : "#5c6577");
+      tick(V, x + w / 2, base + 9, i === 0 ? T("入口") : db.toFixed(0) + "dB", "center", i ? "#8a8a8a" : "#5a5a5a");
     }
     return { l: T("100Hz のリップルが段ごとに減る"), r: T("初段で ") + (20 * Math.log10(vals[3])).toFixed(0) + " dB" };
   },
@@ -3960,7 +3975,7 @@ CATALOG.push({
 CATALOG.push({
   id: "heater", cat: "amp", name: N_("ヒーターとハム"), sub: "Heater wiring and hum",
   key: "heater hum balancer elevated DC filament AC 6.3V",
-  d: N_("ヒーターは 6.3V の交流です。初段のグリッドに数 mV 漏れれば、そのままハムになります。100Ω の抵抗で中点を作って対称にし(ハムバランサ)、カソードより高い電位へ持ち上げると漏れが減る。撚る。直流点火なら消えますが、その分の電源が要ります。<b>この図は効き方の模式です</b> — 実際の量は配線の引き回しで決まります。"),
+  d: N_("ヒーターには 6.3V の交流が使われることが多く、初段のグリッドに数mVでも漏れるとハムノイズになります。100Ω の抵抗で中点を作ってバランスを取り（ハムバランサ）、カソードより高い電位に持ち上げたり、配線を撚ったりすることで漏れを抑えられます。直流点火にすればさらに静かになりますが、専用の電源回路が必要です。<b>この図は効き方を示す模式図</b>で、実際のハム量は配線の引き回しによって変わります。"),
   sch: function () {
     var k = K("0 0 380 206"), nm = [180, 105];
     var xf = k.xfmr2(80, 76, "6.3V");
@@ -3996,13 +4011,13 @@ CATALOG.push({
     wave(V, b, o, p.c, 2.2, 1, true);
     return { l: T("信号に乗るハム"), r: T("ハム ") + (20 * Math.log10(Math.max(lvl, 1e-3))).toFixed(0) + T(" dB (最悪時比)") };
   },
-  tryIt: N_("「トランス」のヒーター巻線と「受動部品」の 100Ω を2本。中点を B+ 側から持ち上げます")
+  tryIt: N_("「トランス」のヒーター巻線と「受動部品」の 100Ω を2本使い、中点を B+ 側から持ち上げます")
 });
 
 CATALOG.push({
   id: "bleeder", cat: "amp", name: N_("ブリーダー抵抗と放電"), sub: "Bleeder resistor",
   key: "bleeder resistor discharge safety high voltage capacitor 450V",
-  d: N_("電源を切っても、リザーバのコンデンサには数百ボルトが残ります。<b>触れば死にます</b>。並列に高抵抗を1本入れておけば <code>τ = R×C</code> で自然に抜けていく。値は「放電の速さ」と「常時捨てる電流」の取り合いです。<b>作業前は必ずテスターで実測すること</b> — 抵抗が外れていれば、いつまでも残ります。"),
+  d: N_("電源を切ったあとも、平滑用のコンデンサには数百ボルトの電荷が残ります。<b>そのまま触れると非常に危険です</b>。コンデンサと並列に高抵抗を入れておくと、時定数 <code>τ = R×C</code> に従って自然に放電されます。抵抗値は放電の速さと常時流れる電流のバランスで選びます。抵抗が断線していると電荷が抜けないため、<b>作業前には必ずテスターで電圧を確認してください</b>。"),
   sch: function () {
     var k = K("0 0 380 190"), n = [180, 60];
     var v = k.vcc(60, 26, "B+");
@@ -4031,8 +4046,8 @@ CATALOG.push({
     }
     grid(V, b, 8, 4);
     var sy = b.y + b.h - 14 - (b.h - 26) * (50 / 500);
-    stroke(V, [[b.x, sy], [b.x + b.w, sy]], "rgba(255,74,94,.6)", 1.4, 1);
-    tick(V, b.x + 4, sy - 8, "50V", "left", "#e0707e");
+    stroke(V, [[b.x, sy], [b.x + b.w, sy]], "rgba(224,165,58,.7)", 1.4, 1);   /* 安全の目安 = 警告色 */
+    tick(V, b.x + 4, sy - 8, "50V", "left", "#e0a53a");
     stroke(V, pts, p.c, 2.4, 1, true);
     tick(V, b.x + b.w - 4, b.y + b.h - 4, span.toFixed(0) + " s", "right");
     var t50 = tau * Math.log(p.v0 / 50);
@@ -4060,7 +4075,6 @@ function buildCard(ar, idx) {
   art.className = "ar rise";
   art.setAttribute("data-cat", ar.cat);
   art.id = "t-" + ar.id;
-  art.style.setProperty("--c", cat.c);
 
   var html = '<div class="ar-h"><span class="ar-n">' + pad2(idx + 1) + '</span>'
     + '<div class="ar-t"><h3>' + esc(T(ar.name)) + '</h3><p>' + esc(ar.sub) + '</p></div>'
@@ -4073,7 +4087,7 @@ function buildCard(ar, idx) {
   art.innerHTML = html;
 
   var ctl = art.querySelector(".ar-ctl");
-  var p = { c: cat.c, t: 0 };
+  var p = { c: CO.out, t: 0 };
   var inputs = [];
 
   (ar.knobs || []).forEach(function (kn) {
@@ -4150,7 +4164,7 @@ var CARDS = [], VISIBLE = {};
   for (var k = 0; k < CATALOG.length; k++) cnt[CATALOG[k].cat] = (cnt[CATALOG[k].cat] || 0) + 1;
   CATS.forEach(function (c) {
     var a = document.createElement("button");
-    a.type = "button"; a.className = "cat"; a.style.setProperty("--c", c.c);
+    a.type = "button"; a.className = "cat";
     a.innerHTML = '<b>' + esc(T(c.n)) + '</b><span>' + (cnt[c.id] || 0) + ' patterns</span>'
       + '<i>' + esc(T(c.d)) + '</i>';
     a.addEventListener("click", function () { setCat(c.id); });
@@ -4158,7 +4172,6 @@ var CARDS = [], VISIBLE = {};
 
     var b = document.createElement("button");
     b.type = "button"; b.className = "fb"; b.setAttribute("data-cat", c.id);
-    b.style.setProperty("--c", c.c);
     b.innerHTML = esc(T(c.s)) + '<span class="n">' + (cnt[c.id] || 0) + '</span>';
     fbs.parentNode.insertBefore(b, fbs);
   });
@@ -4269,6 +4282,13 @@ applyFilter();
       for (var i = 0; i < CARDS.length; i++) CARDS[i].resize();
     }, 160);
   });
+  /* 図の目盛りは JetBrains Mono で描く。書体が届く前に描いた図は代替書体のままなので、
+     届いたら一度描き直す (canvas は書体の差し替えを自分では拾わない) */
+  if (document.fonts && document.fonts.load) {
+    document.fonts.load('10px "JetBrains Mono"').then(function () {
+      for (var i = 0; i < CARDS.length; i++) CARDS[i].resize();
+    }, function () {});
+  }
 })();
 
 /* --------------------------- 言語切替 --------------------------- */

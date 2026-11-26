@@ -38,6 +38,8 @@
 <meta name="twitter:image" content="https://rosso.tsukubaonkyo.com/ogp-en.png">
 <meta name="twitter:site" content="@tsukuba_ac">
 <link rel="icon" href="../icon.png">
+<!-- 導入の見出し (ExtraBold) を先に取りに行く。届くまで導入は最大 0.8 秒待つ -->
+<link rel="preload" href="../fonts/line-seed-jp-800.woff2" as="font" type="font/woff2" crossorigin>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication",
  "name":"Rosso",
@@ -53,33 +55,52 @@
 <style>
 /* ============================================================
    Rosso 配布ページ
-   配色はアプリ本体 (css/style.css) と揃えている
+   色はアプリ本体 (css/style.css の :root) と同じ値を持つ。
+   無彩色 + 白アクセント1色。赤はエラーだけ。信号色 (--sig-*) は
+   回路図・波形・信号の流れの中だけに使い、装飾には使わない。
    ============================================================ */
+/* 書体は同梱 (Google に訪問者の IP を送らない)。ページで使う文字だけに絞ってある。
+   作るのは scripts/build-site-fonts.js。文字を足したら作り直す (tests/site_test.js が見る) */
+@font-face{font-family:"LINE Seed JP";font-weight:400;font-display:swap;src:url("../fonts/line-seed-jp-400.woff2") format("woff2")}
+@font-face{font-family:"LINE Seed JP";font-weight:700;font-display:swap;src:url("../fonts/line-seed-jp-700.woff2") format("woff2")}
+@font-face{font-family:"LINE Seed JP";font-weight:800;font-display:swap;src:url("../fonts/line-seed-jp-800.woff2") format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-weight:100 800;font-display:swap;src:url("../fonts/jetbrains-mono.woff2") format("woff2")}
 :root{
-  --bg:#0b0c10; --bg2:#101216; --bg3:#1a1d24; --panel:#0e1014;
-  --border:#23262e; --text:#e8eaef; --muted:#7c8290;
-  --blue:#6a9bff; --green:#0be09a; --orange:#ff7a3d;
-  --purple:#9d8cff; --red:#ff4a5e;
-  --sans:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;
-  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  /* 面・線・文字 (アプリと同値) */
+  --bg-0:#0b0b0c; --bg-1:#121213; --bg-2:#1c1c1c; --bg-3:#242424; --bg-4:#2e2e2e;
+  --line-1:#1f1f1f; --line-2:#333333; --line-3:#444444;
+  --fg-0:#f2f2f2; --fg-1:#c9c9c9; --fg-2:#8a8a8a; --fg-3:#5a5a5a;
+  --accent:#f2f2f2; --accent-ink:#0b0b0c;
+  /* 意味色 */
+  --warn:#e0a53a; --err:#e5484d; --ok:#3ecf8e;
+  /* 信号色 — 回路図・波形・信号の流れの中だけ */
+  --sig-in:#5aa2ff; --sig-out:#2ee6a6; --sig-pwr:#ff8a4a; --sig-ctrl:#b49cff;
+  --wire:#b4b4b4; --sym:#d6d6d6; --sel:#ffffff;
+  /* ページ内の呼び名 */
+  --bg:var(--bg-0); --bg2:var(--bg-1); --bg3:var(--bg-2); --panel:#0f0f0f;
+  --border:var(--line-2); --text:var(--fg-0); --muted:var(--fg-2);
+  --sans:"LINE Seed JP",-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;
+  /* 等幅の中にも日本語が出る (「01 / 置く」など) ので、次に LINE Seed JP を置く */
+  --mono:"JetBrains Mono","LINE Seed JP",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --edge:min(6vw,72px);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{
-  margin:0; background:var(--bg); color:var(--text);
-  font-family:var(--sans); line-height:1.75;
+  margin:0; background:var(--bg); color:var(--fg-1);
+  font-family:var(--sans); font-weight:400; line-height:1.75;
   font-feature-settings:"palt" 1;
   overflow-x:hidden;
 }
 img{max-width:100%;display:block}
-a{color:var(--blue);text-decoration:none}
+a{color:var(--fg-0);text-decoration:none}
+p a:not(.btn){text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line-3)}
+h1,h2,h3{color:var(--fg-0)}
 
 /* ---------- 進捗バー ---------- */
 #bar{
   position:fixed;top:0;left:0;height:2px;width:0;z-index:100;
-  background:linear-gradient(90deg,var(--blue),var(--green));
-  box-shadow:0 0 12px rgba(106,155,255,.6);
+  background:var(--accent);
 }
 
 /* ---------- ヘッダ ---------- */
@@ -87,30 +108,31 @@ header{
   position:fixed;top:0;left:0;right:0;z-index:90;
   display:flex;align-items:center;gap:20px;
   padding:14px var(--edge);
-  background:rgba(11,12,16,0);
+  background:rgba(11,11,12,0);
   backdrop-filter:blur(0px);
   transition:background .35s ease, backdrop-filter .35s ease, border-color .35s ease;
   border-bottom:1px solid transparent;
 }
 header.solid{
-  background:rgba(11,12,16,.72);
+  background:rgba(11,11,12,.72);
   backdrop-filter:saturate(1.6) blur(18px);
   -webkit-backdrop-filter:saturate(1.6) blur(18px);
   border-bottom-color:var(--border);
 }
-.brand{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:.01em;font-size:17px;color:var(--text)}
-.brand .spark{color:var(--orange)}
+/* ロゴはアプリのツールバーと同じ (js/icons.js の logo と、字間を開けた大文字) */
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;font-size:15px;color:var(--fg-0)}
+.spark{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:miter;vertical-align:-3px}
 header nav{margin-left:auto;display:flex;gap:26px;font-size:14px;color:var(--muted)}
 header nav a{color:inherit;transition:color .2s}
 header nav a:hover{color:var(--text)}
 .top-dl{
-  padding:8px 17px;border-radius:999px;font-size:13.5px;font-weight:600;
-  background:var(--text);color:#0b0c10;transition:transform .2s, opacity .2s;
+  padding:8px 17px;border-radius:8px;font-size:13.5px;font-weight:700;
+  background:var(--accent);color:var(--accent-ink);transition:transform .2s, opacity .2s;
 }
 .top-dl:hover{transform:translateY(-1px);opacity:.9}
 @media(max-width:860px){header nav a:not(.top-dl){display:none}}
 /* 言語切替。英語圏の利用者が最初に触る導線なので狭い画面でも残す */
-.lang-btn{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:12.5px;letter-spacing:.04em}
+.lang-btn{border:1px solid var(--border);border-radius:6px;padding:5px 12px;font-size:12.5px;letter-spacing:.04em}
 .lang-btn:hover{color:var(--text);border-color:var(--muted)}
 .i18n-bar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:60;align-items:center;justify-content:center;gap:12px;padding:11px 46px 11px 16px;background:var(--bg2);border-top:1px solid var(--border);font-size:13.5px;color:var(--muted);text-align:center}
 .i18n-bar.on{display:flex}
@@ -125,7 +147,7 @@ section{padding:clamp(90px,13vh,170px) var(--edge);position:relative}
 .narrow{max-width:760px}
 .eyebrow{
   font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;
-  color:var(--blue);margin:0 0 20px;display:flex;align-items:center;gap:11px;
+  color:var(--fg-2);margin:0 0 20px;display:flex;align-items:center;gap:11px;
 }
 .eyebrow::before{content:"";width:26px;height:1px;background:currentColor;opacity:.55}
 h2{
@@ -133,12 +155,11 @@ h2{
   font-weight:800;letter-spacing:-.018em;
 }
 h3{font-size:clamp(19px,2vw,23px);margin:0 0 10px;font-weight:700;letter-spacing:-.01em}
-.lede{font-size:clamp(16.5px,1.55vw,20px);color:#b9bfcc;margin:0 0 18px;max-width:66ch}
+.lede{font-size:clamp(16.5px,1.55vw,20px);color:var(--fg-1);margin:0 0 18px;max-width:66ch}
 .note{font-size:13.5px;color:var(--muted);max-width:70ch}
-.hl{color:var(--green)}
-.hl-b{color:var(--blue)}
-.hl-o{color:var(--orange)}
-.hl-p{color:var(--purple)}
+/* 本文の強調。旧版は色で分けていたが、色は信号にだけ使うので白と太さで出す
+   (クラス名は辞書のキー (data-i18n-html) に入っているので変えない) */
+.hl,.hl-b,.hl-o,.hl-p{color:var(--fg-0);font-weight:700}
 
 /* ---------- 出現アニメ ----------
  * 既定は「見えている」状態。JS が動いたときだけ html.anim が付いて隠れ、
@@ -155,47 +176,51 @@ h3{font-size:clamp(19px,2vw,23px);margin:0 0 10px;font-weight:700;letter-spacing
   min-height:100svh;display:flex;flex-direction:column;justify-content:center;
   padding-top:130px;padding-bottom:70px;overflow:hidden;
 }
-.hero::before{ /* 中央上の淡い光 */
-  content:"";position:absolute;left:50%;top:-24%;transform:translateX(-50%);
-  width:min(1300px,155vw);aspect-ratio:1.7;pointer-events:none;
-  background:radial-gradient(ellipse at center,rgba(106,155,255,.17),rgba(11,224,154,.06) 42%,transparent 70%);
-}
+/* 導入のグリッド (22px、5マスごとに少し濃い線、端に向かって消える)。描くのは末尾のスクリプト */
+#intro-grid{position:absolute;left:0;top:0;width:100%;height:100svh;pointer-events:none}
 .hero-in{position:relative;max-width:1160px;margin:0 auto;width:100%}
 .badge{
   display:inline-flex;align-items:center;gap:9px;
   font-family:var(--mono);font-size:12px;letter-spacing:.06em;
-  padding:6px 14px;border:1px solid var(--border);border-radius:999px;
+  padding:6px 14px;border:1px solid var(--border);border-radius:6px;
   background:var(--bg2);color:var(--muted);margin-bottom:30px;
 }
-.badge b{color:var(--green);font-weight:600}
-.dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 9px var(--green)}
+.badge b{color:var(--fg-0);font-weight:500}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--fg-0)}
+/* 見出しは ExtraBold に 1.2px の白い線。導入では線だけが左上から広がり、最後に塗りが満ちる。
+   既定 (スクリプトが動かない・動きを控える設定) は塗った状態 = 導入の最後と同じ見た目 */
 h1{
-  font-size:clamp(40px,8.4vw,104px);line-height:1.06;margin:0 0 28px;
-  font-weight:800;letter-spacing:-.035em;
+  font-size:clamp(32px,6vw,64px);line-height:1.22;margin:0 0 28px;
+  font-weight:800;letter-spacing:.01em;
+  color:var(--fg-0);-webkit-text-stroke:1.2px var(--fg-0);
 }
-h1 .l2{display:block;background:linear-gradient(96deg,var(--blue),var(--green));
-  -webkit-background-clip:text;background-clip:text;color:transparent}
+h1 .l2{display:block}
+/* 線の太さは字の大きさに比例させる (64px で 1.2px)。小さい字 (スマホで 32px) に 1.2px のままだと
+   画数の多い字 (鳴・場・描) の内側が潰れるため。0.7px より細くはしない */
+h1{-webkit-text-stroke-width:clamp(.7px,.019em,1.2px)}
+/* 導入の途中だけの状態。html.intro は本文冒頭のスクリプトが付け、終わったら外す
+   (落ちても 4.5 秒の保険で外れる)。外れると上の既定 = 塗った見出しに戻る */
+.intro .hero h1{color:transparent;-webkit-mask-image:linear-gradient(transparent,transparent);mask-image:linear-gradient(transparent,transparent)}
+.intro .hero .intro-eb,.intro .hero .intro-rest{opacity:0}
 .hero p.lede{font-size:clamp(17px,1.85vw,22px);max-width:34em}
 .cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:38px}
 .btn{
   display:inline-flex;align-items:center;gap:10px;
-  padding:14px 28px;border-radius:999px;font-weight:650;font-size:15.5px;
+  padding:14px 28px;border-radius:8px;font-weight:700;font-size:15.5px;
   border:1px solid transparent;cursor:pointer;
   transition:transform .18s ease, box-shadow .25s ease, background .2s;
 }
-.btn-p{background:var(--text);color:#0b0c10;box-shadow:0 6px 30px rgba(232,234,239,.13)}
-.btn-p:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(232,234,239,.2)}
+.btn-p{background:var(--accent);color:var(--accent-ink)}
+.btn-p:hover{transform:translateY(-2px)}
 .btn-s{background:transparent;color:var(--text);border-color:var(--border);background:var(--bg2)}
-.btn-s:hover{transform:translateY(-2px);border-color:#39404e}
+.btn-s:hover{transform:translateY(-2px);border-color:var(--line-3)}
 .cta small{color:var(--muted);font-size:13px;font-family:var(--mono)}
 
 /* ---------- 回路図 SVG ---------- */
 .sch-box{margin-top:clamp(44px,7vh,86px);position:relative}
 .sch-frame{
-  border:1px solid var(--border);border-radius:16px;background:
-    linear-gradient(180deg,var(--bg2),var(--panel));
+  border:1px solid var(--border);border-radius:10px;background:var(--bg2);
   padding:clamp(14px,2.4vw,30px);position:relative;overflow:hidden;
-  box-shadow:0 30px 90px -40px rgba(0,0,0,.9);
 }
 .sch-frame::before{ /* 方眼 */
   content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
@@ -203,20 +228,21 @@ h1 .l2{display:block;background:linear-gradient(96deg,var(--blue),var(--green));
                    linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);
   background-size:22px 22px;
 }
-.sch{display:block;width:100%;height:auto;color:#c3cbdb;position:relative}
+/* 回路図はアプリのキャンバスと同じ階調 (記号 --sym・配線 --wire) */
+.sch{display:block;width:100%;height:auto;color:var(--sym);position:relative}
 .sch .ln,.sch .sym line,.sch .sym path,.sch .sym rect,.sch .sym circle{
   fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;
 }
-.sch .ln{stroke:#8fa2c4}
+.sch .ln{stroke:var(--wire)}
 .sch .sym .fill{fill:currentColor;stroke:none}
-.sch .jn{fill:#8fa2c4;stroke:none}
-.sch text{fill:#98a2b6;stroke:none;font-family:var(--mono);font-size:11px;font-weight:500}
-#pulse{fill:var(--green);filter:drop-shadow(0 0 7px var(--green));opacity:0}
+.sch .jn{fill:var(--wire);stroke:none}
+.sch text{fill:var(--fg-2);stroke:none;font-family:var(--mono);font-size:11px;font-weight:500}
+#pulse{fill:var(--sig-out);opacity:0} /* 流れる信号 = 出力の色 */
 .sch-cap{
   display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:16px;
   font-family:var(--mono);font-size:12px;color:var(--muted);
 }
-.sch-cap b{color:#9aa5b8;font-weight:500}
+.sch-cap b{color:var(--fg-1);font-weight:500}
 
 /* ---------- スクロール追従セクション ---------- */
 /* 高さ = 100vh(貼り付く分) + スクラブに使う分 */
@@ -232,24 +258,23 @@ h1 .l2{display:block;background:linear-gradient(96deg,var(--blue),var(--green));
 
 .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .steps li{
-  padding:18px 22px;border-radius:13px;border:1px solid transparent;
+  padding:18px 22px;border-radius:8px;border:1px solid transparent;
   transition:background .45s ease,border-color .45s ease,opacity .45s ease,transform .45s ease;
   opacity:.34;transform:scale(.985);
 }
 .steps li.on{opacity:1;background:var(--bg2);border-color:var(--border);transform:scale(1)}
 .steps .n{
-  font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;color:var(--blue);
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;color:var(--fg-2);
   display:block;margin-bottom:5px;
 }
 .steps h3{margin-bottom:5px}
 .steps p{margin:0;font-size:14.5px;color:var(--muted);line-height:1.7}
-.steps li.on p{color:#b0b7c5}
+.steps li.on p{color:var(--fg-1)}
 
 /* ステージ (右側の絵) */
 .stage{
-  position:relative;border:1px solid var(--border);border-radius:16px;
-  background:linear-gradient(180deg,var(--bg2),var(--panel));
-  aspect-ratio:4/3;overflow:hidden;box-shadow:0 30px 90px -45px rgba(0,0,0,.9);
+  position:relative;border:1px solid var(--border);border-radius:10px;
+  background:var(--bg2);aspect-ratio:4/3;overflow:hidden;
 }
 .pane{position:absolute;inset:0;padding:clamp(14px,2vw,26px);opacity:0;transition:opacity .5s ease}
 .pane.on{opacity:1}
@@ -261,51 +286,53 @@ h1 .l2{display:block;background:linear-gradient(96deg,var(--blue),var(--green));
 /* ステージ1: パレット風 */
 .fake-pal{display:flex;flex-direction:column;gap:6px;height:calc(100% - 30px);overflow:hidden}
 .fake-row{
-  display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;
+  display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:6px;
   background:var(--bg3);border:1px solid var(--border);font-size:13px;
 }
-.fake-row .ref{font-family:var(--mono);color:var(--blue);font-size:11.5px;min-width:52px}
+.fake-row .ref{font-family:var(--mono);color:var(--fg-0);font-size:11.5px;min-width:52px}
 .fake-row .v{margin-left:auto;font-family:var(--mono);color:var(--muted);font-size:11.5px}
-.fake-row.hot{border-color:rgba(106,155,255,.5);background:rgba(106,155,255,.09)}
+.fake-row.hot{border-color:var(--line-3);background:var(--bg-3)}
 
 /* ステージ2: 波形 */
 .wave-wrap{height:calc(100% - 30px);display:flex;flex-direction:column;gap:10px}
 .wave-svg{flex:1;min-height:0;width:100%}
 .wave-svg .grid{stroke:rgba(255,255,255,.055);stroke-width:1}
 .wave-svg .axis{stroke:rgba(255,255,255,.13);stroke-width:1;stroke-dasharray:3 4}
-.wave-svg .win{stroke:var(--blue);stroke-width:1.6;fill:none;opacity:.42}
-.wave-svg .wout{stroke:var(--green);stroke-width:2.4;fill:none;stroke-linejoin:round}
+.wave-svg .win{stroke:var(--sig-in);stroke-width:1.6;fill:none;opacity:.42}
+.wave-svg .wout{stroke:var(--sig-out);stroke-width:2.4;fill:none;stroke-linejoin:round}
 .meters{display:flex;gap:10px;flex-wrap:wrap}
 .meter{
-  flex:1;min-width:96px;border:1px solid var(--border);border-radius:9px;
+  flex:1;min-width:96px;border:1px solid var(--border);border-radius:6px;
   background:var(--bg3);padding:8px 11px;
 }
 .meter span{display:block;font-size:10.5px;color:var(--muted);font-family:var(--mono);letter-spacing:.08em}
 .meter b{font-size:19px;font-weight:700;font-family:var(--mono);letter-spacing:-.01em}
 .spec{display:flex;align-items:flex-end;gap:3px;height:58px;margin-top:2px}
-.spec i{flex:1;background:linear-gradient(180deg,var(--green),rgba(11,224,154,.22));border-radius:2px 2px 0 0;height:2%}
-.spec i:first-child{background:linear-gradient(180deg,var(--blue),rgba(106,155,255,.22))}
+/* スペクトラムは信号: 基音 = 入力の色、倍音 = 出力の色 */
+.spec i{flex:1;background:linear-gradient(180deg,var(--sig-out),rgba(46,230,166,.22));border-radius:2px 2px 0 0;height:2%}
+.spec i:first-child{background:linear-gradient(180deg,var(--sig-in),rgba(90,162,255,.22))}
 /* 倍音の次数。偶数次が空くのが正しい挙動だと分かるように目盛りを出す */
-.spec-ax{display:flex;gap:3px;margin-top:4px;font-family:var(--mono);font-size:9.5px;color:#5c6577}
+.spec-ax{display:flex;gap:3px;margin-top:4px;font-family:var(--mono);font-size:9.5px;color:var(--fg-3)}
 .spec-ax span{flex:1;text-align:center}
-.spec-ax span.odd{color:#8a93a4}
+.spec-ax span.odd{color:var(--fg-2)}
 
 /* ステージ3: リンター/アドバイザ風 */
 .cards{display:flex;flex-direction:column;gap:9px;height:calc(100% - 30px)}
 .card-l{
-  border:1px solid var(--border);border-radius:10px;background:var(--bg3);
+  border:1px solid var(--border);border-radius:6px;background:var(--bg3);
   padding:11px 14px;font-size:13px;display:flex;gap:11px;align-items:flex-start;
 }
 .card-l .ic{font-size:14px;line-height:1.5}
-.card-l.warn{border-left:2px solid var(--orange)}
-.card-l.ok{border-left:2px solid var(--green)}
-.card-l.info{border-left:2px solid var(--blue)}
+/* リンターの状態は意味色 (アプリの状態行と同じ)。提案は状態ではないので灰 */
+.card-l.warn{border-left:2px solid var(--warn)}
+.card-l.ok{border-left:2px solid var(--ok)}
+.card-l.info{border-left:2px solid var(--line-3)}
 .card-l p{margin:0;color:var(--muted);font-size:12.5px;line-height:1.65}
-.card-l b{color:var(--text);font-weight:600;display:block;font-size:13px;margin-bottom:2px}
+.card-l b{color:var(--text);font-weight:700;display:block;font-size:13px;margin-bottom:2px}
 
 /* ---------- 数字 ---------- */
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:1px;
-  background:var(--border);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-top:46px}
+  background:var(--border);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-top:46px}
 .stat{background:var(--bg2);padding:26px 24px}
 .stat b{display:block;font-size:clamp(30px,3.6vw,46px);font-weight:800;letter-spacing:-.03em;line-height:1.1}
 /* 直下の span だけがラベル。b の中の .num に当てると数字が小さくなる */
@@ -322,32 +349,24 @@ h1 .l2{display:block;background:linear-gradient(96deg,var(--blue),var(--green));
 @keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .chip{
   font-family:var(--mono);font-size:13px;white-space:nowrap;
-  padding:8px 15px;border-radius:8px;border:1px solid var(--border);
-  background:var(--bg2);color:#a8b1c2;
+  padding:8px 15px;border-radius:6px;border:1px solid var(--line-1);
+  background:var(--bg2);color:var(--fg-2);
 }
-.chip.ge{border-color:rgba(255,122,61,.36);color:#ffb894}
-.chip.tube{border-color:rgba(157,140,255,.36);color:#c5bcff}
-.chip.bbd{border-color:rgba(11,224,154,.32);color:#7fe9c6}
+.chip.ge,.chip.tube,.chip.bbd{border-color:var(--border);color:var(--fg-1)}
 
 /* ---------- 機能グリッド ---------- */
 .feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(268px,1fr));gap:14px;margin-top:44px}
 .f{
-  border:1px solid var(--border);border-radius:14px;background:var(--bg2);
+  border:1px solid var(--border);border-radius:8px;background:var(--bg2);
   padding:26px 24px;transition:border-color .3s, transform .3s, background .3s;
 }
-.f:hover{border-color:#343c4b;transform:translateY(-3px);background:var(--bg3)}
+.f:hover{border-color:var(--line-3);transform:translateY(-3px);background:var(--bg3)}
 /* アイコンは回路記号を SVG で描く (絵文字は環境で見た目が変わるので使わない) */
 .f .ic{display:flex;align-items:center;justify-content:center;
-  width:38px;height:38px;border-radius:10px;margin-bottom:15px;
-  background:var(--bg3);border:1px solid var(--border);color:var(--blue)}
+  width:38px;height:38px;border-radius:6px;margin-bottom:15px;
+  background:var(--bg3);border:1px solid var(--border);color:var(--fg-0)}
 .f .ic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;
   stroke-linecap:round;stroke-linejoin:round}
-.f .ic.c-ge{color:var(--orange)}
-.f .ic.c-tube{color:var(--purple)}
-.f .ic.c-bbd{color:var(--green)}
-.f .ic.c-op{color:var(--blue)}
-.f .ic.c-di{color:#ffd166}
-.f .ic.c-mix{color:#c3cbdb}
 .f h3{font-size:17px;margin-bottom:8px}
 .f p{margin:0;font-size:14px;color:var(--muted);line-height:1.72}
 
@@ -355,8 +374,8 @@ h1 .l2{display:block;background:linear-gradient(96deg,var(--blue),var(--green));
 .two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,5vw,74px);align-items:center}
 @media(max-width:900px){.two{grid-template-columns:1fr}}
 .frame{
-  border:1px solid var(--border);border-radius:15px;background:var(--panel);
-  overflow:hidden;box-shadow:0 26px 80px -44px rgba(0,0,0,.9);
+  border:1px solid var(--border);border-radius:10px;background:var(--panel);
+  overflow:hidden;
 }
 .frame-h{
   display:flex;align-items:center;gap:7px;padding:11px 15px;
@@ -368,40 +387,39 @@ h1 .l2{display:block;background:linear-gradient(96deg,var(--blue),var(--green));
 
 /* 転写のビフォー/アフター */
 .ba{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center}
-.ba .arrow{color:var(--blue);font-size:21px}
-.ba-cell{border:1px solid var(--border);border-radius:10px;background:var(--bg3);
+.ba .arrow{color:var(--fg-2);font-size:21px}
+.ba-cell{border:1px solid var(--border);border-radius:6px;background:var(--bg3);
   aspect-ratio:1.35;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .ba-cell svg{width:100%;height:100%}
-.ba-cell.photo{color:#5c6577}
-.ba-cell.clean{color:#a8b7d4}
+.ba-cell.photo{color:var(--fg-3)}
+.ba-cell.clean{color:var(--sym)}
 .ba-lbl{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:center;margin-top:7px}
 
 /* A/B 比較 */
 .ab-demo{display:flex;gap:9px;margin-bottom:15px}
 .ab-btn{
-  flex:1;padding:11px;border-radius:9px;border:1px solid var(--border);
+  flex:1;padding:11px;border-radius:6px;border:1px solid var(--border);
   background:var(--bg3);text-align:center;font-family:var(--mono);font-size:13px;
   color:var(--muted);cursor:pointer;transition:all .25s;
 }
-.ab-btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.ab-btn.on{border-color:var(--green);background:rgba(11,224,154,.11);color:var(--green)}
+.ab-btn:focus-visible{outline:2px solid var(--fg-0);outline-offset:2px}
+.ab-btn.on{border-color:var(--fg-0);background:var(--fg-0);color:var(--accent-ink)}
 .ab-table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12.5px}
 .ab-table td{padding:7px 9px;border-bottom:1px solid var(--border);color:var(--muted)}
-.ab-table td:first-child{color:#9aa5b8}
+.ab-table td:first-child{color:var(--fg-1)}
 .ab-table td:last-child{text-align:right;color:var(--text)}
 .ab-table tr:last-child td{border-bottom:none}
 
 /* ---------- ダウンロード ---------- */
-#dl{background:linear-gradient(180deg,var(--bg),#0d1015)}
 .dl-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:44px}
 @media(max-width:760px){.dl-grid{grid-template-columns:1fr}}
 .dl-card{
-  border:1px solid var(--border);border-radius:15px;background:var(--bg2);
+  border:1px solid var(--border);border-radius:10px;background:var(--bg2);
   padding:30px 28px;display:flex;flex-direction:column;gap:6px;
   transition:border-color .3s, transform .3s;
   color:var(--text);   /* カード全体が <a> なので、見出しが青くならないよう戻す */
 }
-.dl-card:hover{border-color:#39404e;transform:translateY(-3px)}
+.dl-card:hover{border-color:var(--line-3);transform:translateY(-3px)}
 .dl-card .os{display:block;color:var(--muted);margin-bottom:10px}
 .dl-card .os svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.5;
   stroke-linecap:round;stroke-linejoin:round}
@@ -409,29 +427,29 @@ h1 .l2{display:block;background:linear-gradient(96deg,var(--blue),var(--green));
 .dl-card .meta{font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:16px}
 .dl-card .btn{align-self:flex-start;margin-top:auto}
 .caveat{
-  margin-top:34px;border:1px solid var(--border);border-left:2px solid var(--orange);
-  border-radius:10px;background:var(--bg2);padding:20px 24px;
+  margin-top:34px;border:1px solid var(--border);border-left:2px solid var(--warn);
+  border-radius:6px;background:var(--bg2);padding:20px 24px;
 }
-.caveat h3{font-size:15px;margin-bottom:9px;color:#ffb894}
+.caveat h3{font-size:15px;margin-bottom:9px;color:var(--warn)}
 .caveat p{margin:0 0 9px;font-size:13.5px;color:var(--muted);line-height:1.75}
 .caveat p:last-child{margin-bottom:0}
 .caveat code{font-family:var(--mono);font-size:12.5px;background:var(--bg3);
-  padding:2px 6px;border-radius:4px;color:#b9c2d2}
+  padding:2px 6px;border-radius:4px;color:var(--fg-1)}
 
 /* ---------- SUPER SPECIAL THANKS ---------- */
 .thanks{
-  border:1px solid var(--border);border-top:2px solid var(--orange);
-  border-radius:12px;background:var(--bg2);padding:30px 32px;
+  border:1px solid var(--border);border-top:2px solid var(--fg-0);
+  border-radius:8px;background:var(--bg2);padding:30px 32px;
   display:flex;flex-wrap:wrap;gap:10px 44px;align-items:baseline;
 }
 .thanks-label{
   font-family:var(--mono);font-size:11.5px;letter-spacing:.22em;
-  color:var(--orange);margin:0;white-space:nowrap;
+  color:var(--fg-0);margin:0;white-space:nowrap;
 }
 .thanks-body{flex:1 1 380px;min-width:0}
 .thanks-body h3{font-size:19px;margin:0 0 8px}
 .thanks-body h3 a{color:var(--text);border-bottom:1px solid var(--border)}
-.thanks-body h3 a:hover{color:var(--orange);border-bottom-color:var(--orange)}
+.thanks-body h3 a:hover{border-bottom-color:var(--fg-0)}
 .thanks-body p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.8;max-width:70ch}
 @media(max-width:640px){ .thanks{padding:24px 20px} }
 
@@ -467,7 +485,7 @@ footer{
 }
 .f-in{max-width:1160px;margin:0 auto;display:flex;flex-wrap:wrap;gap:18px 34px;align-items:center}
 footer .sp{margin-left:auto}
-footer a{color:#9aa5b8}
+footer a{color:var(--fg-1)}
 footer a:hover{color:var(--text)}
 </style>
 </head>
@@ -485,6 +503,13 @@ footer a:hover{color:var(--text)}
 (function () {
   var h = document.documentElement;
   h.className += " anim";
+  /* ヒーローの導入 (グリッドと見出しが左上から広がる)。動きを控える設定なら付けない */
+  var still = false;
+  try { still = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  if (!still) {
+    h.className += " intro";
+    window.__introGuard = setTimeout(function () { h.classList.remove("intro"); }, 4500);
+  }
   window.__revealGuard = setTimeout(function () {
     var n = document.querySelectorAll(".rise");
     for (var i = 0; i < n.length; i++) n[i].classList.add("in");
@@ -509,42 +534,42 @@ var SITE_EN = {
   /* ---- 回路の型カタログ (guide.html) への導線 ---- */
   "回路の型": "Circuit patterns",
   /* ---- SUPER SPECIAL THANKS ---- */
-  "Rosso が持つトランジスタ480型番ぶんの遷移周波数・接合容量・絶対最大定格は、<a href=\"https://huntingtonaudio.com\" target=\"_blank\" rel=\"noopener noreferrer\">Huntington Audio Labs</a> から譲り受けたデータシートの集積によるものです。既定値を当てはめるのをやめて、型番ごとの実測値で音を鳴らせるようになりました。エフェクター自作のための道具を一人で作り続けている工房に、心から感謝します。":
+  "Rosso に収録しているトランジスタ480型番分の遷移周波数・接合容量・絶対最大定格は、<a href=\"https://huntingtonaudio.com\" target=\"_blank\" rel=\"noopener noreferrer\">Huntington Audio Labs</a> から提供いただいたデータシートのデータベースをもとにしています。おかげで既定値に頼らず、型番ごとの実測値で音を再現できるようになりました。エフェクター自作向けのツールを個人で作り続けている同工房に、心より感謝いたします。":
     "The transition frequency, junction capacitance and absolute maximum ratings Rosso carries for 480 transistor part numbers come from a body of datasheet data handed to us by <a href=\"https://huntingtonaudio.com\" target=\"_blank\" rel=\"noopener noreferrer\">Huntington Audio Labs</a>. It let us stop falling back on category defaults and give every part number its own measured behaviour. Our heartfelt thanks to a one-person workshop that keeps building tools for people who build their own pedals.",
   /* ---- エフェクター自作セクション ---- */
-  "エフェクター自作でいちばん惜しいのは、組み上がってから「思っていた音と違う」と分かることです。 部品を注文して、届くのを待って、基板に載せて、鳴らして、また外す。Rosso はこの往復を、 <span class=\"hl\">回路図の段階で</span>済ませておくための道具です。":
+  "エフェクターを自作していて一番つらいのは、せっかく組み上げたのに「思っていた音と違う」と気づく瞬間です。部品を注文して基板に実装し、音を出してからまた外す。Rosso を使えば、そうした試行錯誤を<span class=\"hl\">回路図の段階で</span>済ませられます。":
     "The most frustrating part of building your own pedals is finding out, once it is assembled, that it does not sound the way you pictured. Order the parts, wait for them, mount them, play it, unsolder them again. Rosso is a tool for getting that loop over with <span class=\"hl\">while it is still a schematic</span>.",
   "エフェクター自作と Rosso": "Building your own pedals with Rosso",
-  "半田ごてを握る前に、": "Know how it sounds",
-  "その回路の音を知っておく。": "before you pick up the iron.",
-  "買う前に、狙いを決められる": "Decide what to aim for before you buy",
-  "ゲルマニウムトランジスタは同じ型番でも hFE と漏れ電流のばらつきが大きく、通販では選べません。Rosso は等級ごとのパラメータを持っているので、どのあたりを狙って発注するかを先に決められます。":
+  "はんだ付けを始める前に、": "Know how it sounds",
+  "回路の音を確かめられる。": "before you pick up the iron.",
+  "部品を買う前に狙いを決められる": "Decide what to aim for before you buy",
+  "ゲルマニウムトランジスタは同じ型番でも hFE や漏れ電流のばらつきが大きく、通販では選別できません。Rosso には等級ごとのパラメータが入っているため、どのあたりの特性を狙うかを事前に見極められます。":
     "Germanium transistors vary widely in hFE and leakage even within one part number, and mail order will not let you pick. Rosso carries parameters per grade, so you can decide what range you are aiming for before you place the order.",
-  "配線ミスを、組む前に見つける": "Catch wiring mistakes before you build",
-  "GND が無い、電源が短絡している、オペアンプの電源ピンが浮いている、電解コンデンサが逆向き — こうした失敗をリンターが回路図の段階で指摘します。基板に載せてから探すより、ずっと速い。":
+  "組む前に配線ミスを見つけられる": "Catch wiring mistakes before you build",
+  "GND の繋ぎ忘れ、電源の短絡、オペアンプの電源ピンの未接続、電解コンデンサの逆向きなど、ありがちなミスをリンターが回路図の段階で指摘します。基板に組んでから原因を探すよりずっと手軽です。":
     "No GND, a shorted supply, an op-amp power pin left floating, an electrolytic in backwards - the linter flags all of these while it is still a drawing. Far faster than hunting for them after everything is on the board.",
-  "定数を、半田ごて無しで詰める": "Dial in values without a soldering iron",
-  "「⚙ 定数提案」は E12 系列を実際にシミュレーションしながら探索します。音量重視・クリーン重視・歪み重視から目標を選ぶと、抵抗やコンデンサの組み合わせを出します。実機なら1回ごとに半田を外す作業です。":
+  "はんだ付けなしで定数を詰められる": "Dial in values without a soldering iron",
+  "「⚙ 定数提案」では、E12 系列の値を実際にシミュレーションしながら探索します。音量重視・クリーン重視・歪み重視から目標を選ぶだけで、抵抗やコンデンサの候補を出してくれます。実機では毎回はんだを外して試すしかない作業を、画面上で一気に進められます。":
     "\"Suggest values\" searches the E12 series while actually running the simulation. Pick a goal - maximum volume, staying clean, or maximum distortion - and it returns combinations of resistors and capacitors. On real hardware, every one of those trials means desoldering.",
   "手元の回路図から始められる": "Start from a schematic you already have",
-  "本やネットで見つけた回路図の画像を読み込んで、編集できる回路に起こせます。付属の14種のプリセットも、そのまま改造の出発点にできます。":
+  "本やネットで見つけた回路図の画像を読み込み、編集できる回路に変換できます。付属の14種のプリセットをベースに改造を始めることもできます。":
     "Load a picture of a schematic from a book or the web and it becomes an editable circuit. The 14 bundled presets work as starting points for modding as well.",
   /* ---- インラインマークアップを含む段落 (まるごと1キー) ---- */
-  "同じ回路でもトランジスタを替えれば音は変わります。Rosso は部品ごとに hFE や接合容量、 真空管なら Koren 係数といった実際のパラメータを持っているので、 <span class=\"hl-o\">AC128</span> と <span class=\"hl-b\">BC109C</span> の違いも、 <span class=\"hl-p\">12AX7</span> と <span class=\"hl-p\">12AT7</span> の違いも、置き換えて聴き比べられます。":
+  "同じ回路でも、トランジスタを替えるだけで音は変わります。Rosso には部品ごとの hFE や接合容量、真空管の Koren 係数といった実パラメータが入っているので、<span class=\"hl-o\">AC128</span> と <span class=\"hl-b\">BC109C</span>、<span class=\"hl-p\">12AX7</span> と <span class=\"hl-p\">12AT7</span> の違いも、差し替えてそのまま聴き比べられます。":
     "Swap the transistor and the same circuit sounds different. Rosso keeps the real parameters for every part - hFE and junction capacitance, Koren coefficients for tubes - so the difference between an <span class=\"hl-o\">AC128</span> and a <span class=\"hl-b\">BC109C</span>, or between a <span class=\"hl-p\">12AX7</span> and a <span class=\"hl-p\">12AT7</span>, is something you can swap in and listen to.",
-  "パラメータの細かさは分野によって違います。真空管158点は115通り、オペアンプ160点は107通りの 独立したパラメータを持ちます。ゲルマニウムトランジスタ180点も、遷移周波数と接合容量を 型番ごとのデータシート実測値に置き換えて 169通りに分けているため、<b style=\"color:#9aa5b8;font-weight:500\">ほぼ全ての型番が固有の挙動になります</b> (それでも hFE の個体差は、実物のほうが遥かに大きい部品です)。":
-    "How finely a part is modeled varies by field. The 158 tubes have 115 distinct parameter sets and the 160 op-amps have 107. The 180 germanium transistors now carry per-part transition frequency and junction capacitance taken from datasheets, splitting them into 169 sets, so <b style=\"color:#9aa5b8;font-weight:500\">almost every part number behaves differently</b> (unit-to-unit hFE spread is still far wider on the real thing).",
-  "<b>Lotus Engine</b> は、回路を毎サンプル解くソルバです。Rust で書かれていて、 回路を節点方程式 (MNA) に組み立て、非線形な素子は Newton 法で解きます。 歪みの形は近似カーブではなく、ダイオードやトランジスタの式そのものから出てきます。":
+  "パラメータの作り込みは部品の種類によって異なります。真空管158点は115通り、オペアンプ160点は107通りの独立したパラメータを収録しています。ゲルマニウムトランジスタ180点も、遷移周波数と接合容量を型番ごとのデータシート値に合わせて 169通りに分けているため、<b style=\"color:var(--fg-0);font-weight:700\">ほぼすべての型番で挙動が変わります</b>（ただし、実物の hFE の個体差はこれ以上に大きくなります）。":
+    "How finely a part is modeled varies by field. The 158 tubes have 115 distinct parameter sets and the 160 op-amps have 107. The 180 germanium transistors now carry per-part transition frequency and junction capacitance taken from datasheets, splitting them into 169 sets, so <b style=\"color:var(--fg-0);font-weight:700\">almost every part number behaves differently</b> (unit-to-unit hFE spread is still far wider on the real thing).",
+  "<b>Lotus Engine</b> は、回路の動作を毎サンプル計算するソルバです。Rust 製で、回路全体を節点方程式（MNA）に組み立て、非線形素子は Newton 法で計算します。歪みも用意した近似カーブを当てるのではなく、ダイオードやトランジスタの物理式からそのまま再現しています。":
     "<b>Lotus Engine</b> is a solver that solves the circuit on every sample. Written in Rust, it assembles the circuit into nodal equations (MNA) and solves the nonlinear devices with Newton's method. The shape of the distortion is not an approximation curve - it falls out of the diode and transistor equations themselves.",
-  "右の波形とスペクトラムは、このページ上で実際に計算しています (正弦波 + tanh ソフトクリップの DFT)。 上下対称に潰しているので<b style=\"color:#9aa5b8;font-weight:500\">偶数次の倍音は出ません</b> — 棒が1本飛びに立つのはそのためです。アプリ本体はこれよりずっと踏み込んで、 素子ごとの物理式を連立して解いています。":
-    "The waveform and spectrum on the right are computed right here on this page (a sine wave plus a tanh soft clip, then a DFT). Because it is squashed symmetrically, <b style=\"color:#9aa5b8;font-weight:500\">no even harmonics appear</b> - that is why every other bar is missing. The app itself goes much further, solving the physical equations of each device simultaneously.",
-  "書籍やネットで見つけた回路図の画像を貼り付けると、<b>4DEM</b> が部品と配線を読み取って Rosso の回路として起こします。並べ替えずに<span class=\"hl\">元の図と同じ配置</span>で置くので、 手元の図と見比べながら作業できます。":
+  "右の波形とスペクトラムは、このページ上で実際に計算しています（正弦波に tanh ソフトクリップをかけて DFT した結果です）。上下対称にクリップしているため<b style=\"color:var(--fg-0);font-weight:700\">偶数次の倍音は出ず</b>、棒が1本おきに並びます。アプリ本体ではさらに踏み込んで、素子ごとの物理式を連立して計算しています。":
+    "The waveform and spectrum on the right are computed right here on this page (a sine wave plus a tanh soft clip, then a DFT). Because it is squashed symmetrically, <b style=\"color:var(--fg-0);font-weight:700\">no even harmonics appear</b> - that is why every other bar is missing. The app itself goes much further, solving the physical equations of each device simultaneously.",
+  "書籍やネットで見つけた回路図の画像を貼り付けると、<b>4DEM</b> が部品と配線を読み取って Rosso の回路に変換します。自動で並べ替えず<span class=\"hl\">元の図と同じ配置</span>を保つので、手元の回路図と見比べながら作業できます。":
     "Paste in a picture of a schematic from a book or the web and <b>4DEM</b> reads the parts and wiring and rebuilds it as a Rosso circuit. It places everything <span class=\"hl\">in the same layout as the original</span> rather than rearranging it, so you can work with your source drawing side by side.",
-  "読み取りは複数回走らせて結果を突き合わせ、<span class=\"hl-b\">食い違った箇所に印を付けて</span>提示します。 そのまま流し込まず、確認してから適用する作りです。組み終わったあとの改善提案 (どこに抵抗やコンデンサを足すべきか) も 4DEM の担当で、こちらは実測に基づいて出します。":
+  "読み取りを複数回行って結果を照合し、<span class=\"hl-b\">食い違った箇所に印を付けて</span>表示します。そのまま上書きせず、確認してから反映できます。回路を組んだあとの改善提案（抵抗やコンデンサの追加など）も 4DEM がシミュレーション結果をもとに提示します。":
     "The read runs several times and the results are cross-checked, then <span class=\"hl-b\">anything that disagrees is flagged</span> for you. Nothing is poured straight in - you confirm before applying. Suggestions for what to improve once it is built (where to add a resistor or a capacitor) are 4DEM's job too, and those come from measurements.",
-  "<b style=\"color:var(--text)\">macOS 版は Apple の公証を受けています (v1.7.1 以降)。</b> 警告は出ず、そのまま開けます。 Windows 版はまだ署名を付けていないので、 初回起動時に SmartScreen が警告を出します。「詳細情報」→「実行」で進めてください。":
+  "<b style=\"color:var(--text)\">macOS 版は Apple の公証を受けています（v1.7.1 以降）。</b> 警告は出ず、そのまま起動できます。Windows 版はまだ署名を付けていないため、初回起動時に SmartScreen の警告が出ます。「詳細情報」→「実行」で進めてください。":
     "<b style=\"color:var(--text)\">The macOS build is notarized by Apple (v1.7.1 and later).</b> It opens without any warning. The Windows build is not code-signed yet, so SmartScreen will warn you the first time you launch - click \"More info\" then \"Run anyway\".",
-  "<b style=\"color:var(--text)\">macOS で「\"Rosso\"は壊れているため開けません」と出る場合。</b> v1.3.4 以前の macOS 版に起きる不具合で、アプリは壊れていません。この表示のときは 右クリック →「開く」では回避できないので、ターミナルで次を実行してから開いてください。":
+  "<b style=\"color:var(--text)\">macOS で「\"Rosso\"は壊れているため開けません」と出る場合</b> v1.3.4 以前の macOS 版で起きる不具合で、アプリ自体が壊れているわけではありません。この場合は右クリック→「開く」では回避できないため、ターミナルで以下を実行してから開いてください。":
     "<b style=\"color:var(--text)\">If macOS says \"Rosso is damaged and can't be opened\".</b> This is a bug in macOS builds up to v1.3.4 - the app is not damaged. Right-click and Open does not get around this one, so run the following in Terminal first, then open it.",
   "<b style=\"color:var(--text)\">macOS 版は Apple Silicon 専用です。</b> Intel Mac 向けのビルドはまだありません。":
     "<b style=\"color:var(--text)\">The macOS build is Apple Silicon only.</b> There is no Intel Mac build yet.",
@@ -560,7 +585,7 @@ var SITE_EN = {
   /* ---- 本文 ---- */
   "Rosso — エフェクター回路シミュレーター":
     "Rosso - a circuit simulator for guitar effects",
-  "Rosso — 回路図を描く。その場で音が鳴る。":
+  "Rosso — 回路図を描いたら、その場で音が鳴る。":
     "Rosso - draw the schematic, hear it immediately",
   "できること":
     "What it does",
@@ -576,17 +601,17 @@ var SITE_EN = {
     "Version",
   "・ 無料":
     " · Free",
-  "回路図を描く。":
+  "回路図を描いたら、":
     "Draw a schematic.",
   "その場で音が鳴る。":
     "Hear it immediately.",
-  "Rosso はギターエフェクター自作のための回路シミュレーターです。抵抗やトランジスタを並べて配線すると、 その回路をそのまま解いて音にします。基板を起こす前に、部品1本の違いを耳で確かめられます。":
+  "Rosso は、ギターエフェクターを自作する人向けの回路シミュレーターです。抵抗やトランジスタを並べて配線するだけで、その回路をそのまま計算して音を出せます。基板を作る前に、部品1本の違いを耳で確かめられます。":
     "Rosso is a circuit simulator for building your own guitar effects pedals. Lay out resistors and transistors, wire them together, and it solves that circuit and turns it into sound. Before you commit to a board, you can hear what a single part change does.",
   "↓ ダウンロード":
     "↓ Download",
-  "何ができるのか見る":
+  "機能を見る":
     "See what it can do",
-  "無料で使えます / Windows・macOS":
+  "無料 / Windows・macOS 対応":
     "Free to use / Windows and macOS",
   "付属プリセット:":
     "Included preset:",
@@ -600,29 +625,29 @@ var SITE_EN = {
     "Key point:",
   "MN3007 BBD + LFO による遅延変調":
     "Delay modulation from an MN3007 BBD and an LFO",
-  "設計のループ":
+  "使い方の流れ":
     "The design loop",
-  "置く、鳴らす、直す。":
+  "置いて、鳴らして、直す。":
     "Place it, play it, fix it.",
-  "その往復が数秒で回る。":
+  "試行錯誤が数秒でできます。":
     "The round trip takes seconds.",
   "01 / 置く":
     "01 / Place",
   "部品を並べて配線する":
     "Lay out parts and wire them up",
-  "1921点の実部品から選んで置き、線でつなぐだけ。定数はあとから自由に変えられます。":
+  "1921点の実部品から選んで配置し、線でつなぐだけです。定数はあとからいつでも変えられます。":
     "Pick from 1,921 real parts, drop them in and draw wires. Values can be changed later, freely.",
   "02 / 鳴らす":
     "02 / Play",
   "再生ボタンを押すと音になる":
     "Press play and it becomes sound",
-  "回路がそのまま解かれて音が出ます。波形とスペクトラムも同時に見えるので、耳と目の両方で確認できます。":
+  "組んだ回路をそのまま計算して音を鳴らします。波形とスペクトラムも同時に表示されるので、耳と目の両方で確認できます。":
     "The circuit itself is solved and comes out as audio. The waveform and spectrum are shown at the same time, so you can check with your ears and your eyes at once.",
   "03 / 直す":
     "03 / Fix",
-  "おかしなところを指摘してくれる":
+  "配線ミスや改善点を自動でチェック":
     "It points out what looks wrong",
-  "誤配線チェックが常に走ります。実測に基づく改善提案は、ボタン一つで回路に反映できます。":
+  "誤配線チェックが常時動いています。シミュレーション結果をもとにした改善提案も、ボタン一つで回路に反映できます。":
     "A wiring check runs continuously. Suggested improvements, grounded in measurement, can be applied to the circuit with a single button.",
   "部品を配置":
     "Place parts",
@@ -644,7 +669,7 @@ var SITE_EN = {
     "Bias is where it should be",
   "Q1 のコレクタ電圧は 4.6V。9V 電源に対しておおよそ中点です。":
     "Q1's collector sits at 4.6V - roughly midpoint on a 9V supply.",
-  "「その年代のその石」で組める。":
+  "定番の型番を、そのまま回路に組める。":
     "Build it with that decade's exact transistor.",
   "収録部品":
     "Parts included",
@@ -656,49 +681,49 @@ var SITE_EN = {
     "Physical model types",
   "ゲルマニウム":
     "Germanium",
-  "AC128・OC44・NKT275・AD149・MP38 など180点。低い hFE と大きな漏れ電流に加えて、AD149 の 0.2MHz から OC44 の 8MHz まで、fT と接合容量を型番ごとに持つので、あの丸さと不安定さが出ます。":
+  "AC128・OC44・NKT275・AD149・MP38 など180点を収録。低い hFE や大きな漏れ電流に加え、AD149 の 0.2MHz から OC44 の 8MHz まで型番ごとの fT と接合容量を反映しているため、ゲルマニウム特有の丸みや不安定な挙動まで再現できます。":
     "180 parts including the AC128, OC44, NKT275, AD149 and MP38. On top of the low hFE and heavy leakage, every part number carries its own fT and junction capacitance - from 0.2MHz on the AD149 to 8MHz on the OC44 - so you get that round, unruly character.",
   "真空管":
     "Tubes",
-  "12AX7・EL34・KT88・6L6GC・300B・2A3 など188点。Koren モデルで動くので、プリからパワー段まで組めます。":
+  "12AX7・EL34・KT88・6L6GC・300B・2A3 など188点を収録。Koren モデルで計算するため、プリアンプからパワー段まで組めます。":
     "188 parts including the 12AX7, EL34, KT88, 6L6GC, 300B and 2A3. They run on the Koren model, so you can build anything from a preamp to an output stage.",
   "BBD (アナログ遅延)":
     "BBD (analog delay)",
-  "MN3007・MN3005・MN3207・V3205D など33点。コーラス・フランジャー・ビブラート・アナログディレイの中核です。":
+  "MN3007・MN3005・MN3207・V3205D など33点を収録。コーラス、フランジャー、ビブラート、アナログディレイなどの回路に使えます。":
     "33 parts including the MN3007, MN3005, MN3207 and V3205D - the heart of chorus, flanger, vibrato and analog delay.",
   "オペアンプ 160点":
     "160 op-amps",
-  "JRC4558D・TL072・NE5532・TA7136AP など。GBW とスルーレートを持つので、帯域による差も出ます。":
+  "JRC4558D・TL072・NE5532・TA7136AP など。GBW やスルーレートも反映しているため、帯域の違いも音に出ます。":
     "The JRC4558D, TL072, NE5532, TA7136AP and more. Each carries its own GBW and slew rate, so differences in bandwidth come through.",
   "ダイオード・FET":
     "Diodes and FETs",
-  "1N34A・1N4148・BAT41 のクリッピング差、2SK117・J201 のバラつき。歪みの質を決める部分がそのまま部品選びになります。":
+  "1N34A・1N4148・BAT41 のクリッピング特性の違いや、2SK117・J201 の特性差まで反映。部品選びで歪みの質を追い込めます。":
     "The clipping differences between a 1N34A, a 1N4148 and a BAT41; the spread between a 2SK117 and a J201. What decides the quality of your distortion is simply which part you pick.",
   "CMOS・変わり種":
     "CMOS and oddities",
-  "CD4013 によるサブオクターブ、SSM2164、NE570 コンパンダ、フォトカプラ、CdS、バリキャップ、サイリスタまで。":
+  "CD4013 を使ったサブオクターブのほか、SSM2164、NE570 コンパンダ、フォトカプラ、CdS、バリキャップ、サイリスタなども収録しています。":
     "Sub-octaves from a CD4013, the SSM2164, NE570 companders, optocouplers, CdS cells, varicaps, even thyristors.",
-  "歪みを「モデル」ではなく":
+  "近似モデルに頼らず、":
     "Distortion is not a model.",
-  "回路から出す。":
+  "回路から直接歪みを再現。":
     "It comes out of the circuit.",
-  "回路のどこか一箇所だけを先に解くことはできません。ある節点の電圧は回路全体に同時に 依存しているので、46種のデバイスを1つの行列に組んで一度に解きます。":
+  "回路の一部だけを切り出して先に計算することはできません。各節点の電圧は回路全体と互いに影響し合うため、46種のデバイスを1つの行列にまとめて同時に計算しています。":
     "No single point in a circuit can be solved ahead of the rest. The voltage at any node depends on the whole circuit at once, so all 46 device types go into one matrix and are solved together.",
   "3次倍音":
     "3rd harmonic",
-  "スコープ ─ IN":
+  "スコープ：IN":
     "Scope - IN",
-  "・ スクロールすると DRIVE が上がります":
+  "・ スクロールで DRIVE が上がります":
     " · Scroll to raise DRIVE",
-  "スペクトラム (OUT) — 横軸は倍音の次数":
+  "スペクトラム（OUT・横軸は倍音の次数）":
     "Spectrum (OUT) - horizontal axis is harmonic order",
   "4DEM — 回路図の転写と診断":
     "4DEM - schematic capture and diagnosis",
-  "紙の回路図を、":
+  "手元の回路図画像から、":
     "Take a schematic on paper",
-  "編集できる回路にする。":
+  "編集できる回路を起こす。":
     "and make it an editable circuit.",
-  "AI の読み取りには Google Gemini の API キー (無料枠あり) をご自分で設定します。 キーは端末内にのみ保存されます。この機能を使わない場合、設定は不要です。":
+  "AI による読み取りを使う場合は、ご自身の Google Gemini API キー（無料枠あり）を設定してください。キーは端末内にのみ保存されます。読み取り機能を使わない場合、設定は不要です。":
     "Reading a schematic with AI uses your own Google Gemini API key (there is a free tier). The key is stored only on your machine. If you do not use this feature, no setup is needed.",
   "転写結果の確認":
     "Reviewing a capture",
@@ -712,55 +737,55 @@ var SITE_EN = {
     "Agreed on across 3 reads",
   "食い違い (要確認)":
     "Disagreements (please check)",
-  "2 — R4 / C3 の値":
+  "2件（R4 / C3 の値）":
     "2 - the values of R4 and C3",
   "※ 表示は機能の説明用の例です。読み取り精度は回路図の状態によって大きく変わります。":
     "Note: this display is an illustration of the feature. Accuracy depends heavily on the condition of the schematic.",
   "作る人のための機能":
     "Features for people who build",
-  "「どっちが良いか」を、":
+  "部品の違いを、":
     "Decide which one is better",
-  "思い込みでなく耳で決める。":
+  "思い込みではなく耳で確かめる。":
     "with your ears, not your assumptions.",
   "A/B 比較":
     "A/B comparison",
-  "選んだ部品の状態を A と B に記録して、Tab キーで切り替えます。回路の他の部分は共通のままなので、 比べたい箇所だけが変わります。ポットを回すと、コンパイルし直さずそのまま音が追従します。":
+  "選んだ部品の状態を A と B に保存して、Tab キーですばやく切り替えられます。他の部分は共通のままなので、比べたい箇所だけが変わります。ポットを回しても再コンパイルなしでそのまま音が追従します。":
     "Record the state of the selected parts as A and B, then switch with the Tab key. The rest of the circuit stays identical, so only what you wanted to compare changes. Turn a pot and the sound follows without recompiling.",
   "コピーとグリッド複製":
     "Copy and grid duplication",
-  "Shift+ドラッグで範囲選択、Ctrl+C / Ctrl+V でコピー。段数を指定してグリッド状に複製もできるので、 多段クリッパーやラダーフィルタを一気に並べられます。":
+  "Shift+ドラッグで範囲選択し、Ctrl+C / Ctrl+V でコピーできます。段数を指定してグリッド状に複製することもできるので、多段クリッパーやラダーフィルタもまとめて配置できます。":
     "Shift-drag to select an area, Ctrl+C / Ctrl+V to copy. You can also duplicate onto a grid with a set number of stages, so a multi-stage clipper or a ladder filter goes down all at once.",
-  "A/B — Q1 の差し替え":
+  "A/B 比較：Q1 の差し替え":
     "A/B - swapping Q1",
   "クリックで切り替わります。数値は各型番の収録パラメータです。":
     "Click to switch. The numbers are the parameters stored for each part.",
   "実際のギターを通せる":
     "Run a real guitar through it",
-  "オーディオ入力から生の信号を流せます。撥弦のシミュレーション、サイン波、矩形波、ノイズ、手持ちの音声ファイルも入力にできます。":
+  "オーディオ入力から実際のギターの音を通せます。そのほか、撥弦シミュレーター、サイン波、矩形波、ノイズ、手持ちの音声ファイルも入力に使えます。":
     "Feed a live signal in from an audio input. A plucked-string simulation, sine, square, noise, or your own audio files can all be the source.",
   "キャビネットシミュレーション":
     "Cabinet simulation",
-  "1×12 オープンバック / 4×12 クローズドバックを後段に置けます。スピーカーを通した後の音で判断できます。":
+  "1×12 オープンバックと 4×12 クローズドバックのキャビネットを後段に入れられるので、スピーカーを通した状態の音で確認できます。":
     "Put a 1x12 open back or a 4x12 closed back after the circuit and judge the sound as it leaves a speaker.",
   "精度を選べる":
     "Pick your accuracy",
-  "標準から 8× オーバーサンプリングまで。組んでいる間は軽く、詰めの段階で上げる、という使い方ができます。":
+  "標準から 8× オーバーサンプリングまで選べます。回路を組んでいる間は軽めに動かし、仕上げの段階で精度を上げて確認できます。":
     "From standard up to 8x oversampling. Keep it light while you build, then raise it when you are finishing.",
   "14種のプリセット":
     "14 presets",
-  "RCフィルタから Marshall 1959風プリ (12AX7×3)、オクターブファズ (CD4013)、リングモジュレータ、クリーンなオクターブアップ、シンセのVCFやサンプル&ホールドまで。改造の出発点に。":
+  "RCフィルタから Marshall 1959風プリ（12AX7×3）、オクターブファズ（CD4013）、リングモジュレータ、クリーンなオクターブアップ、シンセのVCFやサンプル&ホールドまで収録しています。そのまま改造のベースにも使えます。":
     "From an RC filter to a Marshall 1959-style preamp (three 12AX7s), an octave fuzz (CD4013), a ring modulator, a clean octave-up, and synth VCFs and sample-and-holds. Starting points to modify.",
   "JSON で保存":
     "Saved as JSON",
-  "回路はテキストの JSON。差分が読めるので、バージョン管理にも人に渡すのにも向いています。":
+  "回路データはテキスト形式の JSON で保存されます。差分が見やすいので、バージョン管理や他の人への共有にも便利です。":
     "Circuits are plain-text JSON. Diffs are readable, which suits version control and handing a file to someone else.",
   "自動アップデート":
     "Automatic updates",
-  "新しいバージョンが出たらアプリが知らせます。ダウンロードし直しは不要です。":
+  "新しいバージョンが出るとアプリ内で通知され、そのまま更新できます。毎回ダウンロードし直す必要はありません。":
     "The app tells you when a new version is out. No downloading it again.",
-  "無料です。":
+  "無料で利用できます。":
     "It's free.",
-  "アカウント登録もありません。":
+  "アカウント登録も不要です。":
     "No account, either.",
   "・ 個人利用は無料 ・ 回路データは端末内に保存されます。":
     " · Free for personal use · Circuit data is stored on your own machine.",
@@ -770,7 +795,7 @@ var SITE_EN = {
     "Apple Silicon (M1 or later) · .dmg",
   "インストール前に知っておいてほしいこと":
     "What to know before you install",
-  "v1.3.5 以降では出なくなります (出た場合は上のコマンドで通せます)。":
+  "v1.3.5 以降ではこの表示は出ません（出た場合は上のコマンドで起動できます）。":
     "From v1.3.5 on this no longer happens (and if it does, the command above gets you through).",
   "回路シミュレーションは CPU を使います。大きな回路や高い精度設定では負荷が上がるので、 必要に応じて品質設定を下げてください。":
     "Circuit simulation uses the CPU. Large circuits and high accuracy settings raise the load, so turn the quality setting down if you need to.",
@@ -784,9 +809,9 @@ var SITE_EN = {
     "© 2026 Tsukuba Onkyo",
 
   /* ---- meta ---- */
-  "回路図を描くと、その場で音が鳴る。Rust製の回路ソルバ Lotus Engine が、ゲルマニウムファズから真空管プリまで実部品1921点の回路をそのまま解きます。Windows / macOS 無料。":
+  "回路図を描けば、その場で音を確認できます。Rust製の回路ソルバ「Lotus Engine」で、ゲルマニウムファズから真空管プリまで実部品1921点の回路をそのままシミュレーション。Windows / macOS対応、無料。":
     "Draw a schematic and it makes sound on the spot. Lotus Engine, a circuit solver written in Rust, solves real circuits built from 1,921 real parts - from germanium fuzz to tube preamps. Free for Windows and macOS.",
-  "回路図を描くと、その場で音が鳴る。実部品1921点、Rust製ソルバ Lotus Engine。":
+  "回路図を描けば、その場で音が鳴る。実部品1921点対応、Rust製ソルバ「Lotus Engine」搭載。":
     "Draw a schematic and it makes sound on the spot. 1,921 real parts, solved by Lotus Engine in Rust.",
 
   /* ---- ページ内スクリプトが出す文字列 ---- */
@@ -959,7 +984,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <div id="bar"></div>
 
 <header id="hdr">
-  <a class="brand" href="#top"><span class="spark">⚡</span> Rosso</a>
+  <a class="brand" href="#top"><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 6 14h5l-1 7 7-11h-5z"/></svg>Rosso</a>
   <nav>
     <a href="#loop">What it does</a>
     <a href="#parts">Part library</a>
@@ -973,25 +998,26 @@ document.addEventListener("DOMContentLoaded", function () {
 
 <!-- ================= ヒーロー ================= -->
 <section class="hero" id="top">
+  <canvas id="intro-grid" aria-hidden="true"></canvas>
   <div class="hero-in">
-    <div class="badge rise"><i class="dot"></i> <span>Version <b id="ver">1.7.1</b><span class="badge-os"> — Windows / macOS</span>  · Free</span></div>
+    <div class="badge intro-eb"><i class="dot"></i> <span>Version <b id="ver">1.7.1</b><span class="badge-os"> — Windows / macOS</span>  · Free</span></div>
 
-    <h1 class="rise">
+    <h1 id="hero-h1">
       Draw a schematic.<span class="l2">Hear it immediately.</span>
     </h1>
 
-    <p class="lede rise">
+    <p class="lede intro-rest">
       Rosso is a circuit simulator for building your own guitar effects pedals. Lay out resistors and transistors, wire them together, and it solves that circuit and turns it into sound. Before you commit to a board, you can hear what a single part change does.
     </p>
 
-    <div class="cta rise">
+    <div class="cta intro-rest">
       <a class="btn btn-p" href="#dl">↓ Download</a>
       <a class="btn btn-s" href="#loop">See what it can do</a>
       <small id="cta-note">Free to use / Windows and macOS</small>
     </div>
 
     <!-- 実際に Rosso で作ったビブラート回路 (VB-2風) をそのまま描画 -->
-    <div class="sch-box rise">
+    <div class="sch-box intro-rest">
       <div class="sch-frame">
         <svg class="sch" id="hero-sch" viewBox="-48 -220 980 445" aria-label="Schematic of a vibrato circuit built in Rosso">
           <g id="sch-g">
@@ -1079,9 +1105,9 @@ document.addEventListener("DOMContentLoaded", function () {
       <div class="stat rise"><b><span class="num" data-to="1921">0</span></b><span>Parts included</span></div>
       <div class="stat rise"><b><span class="num" data-to="180">0</span></b><span>Germanium transistors</span></div>
       <div class="stat rise"><b><span class="num" data-to="188">0</span></b><span>Tubes (preamp, power, rectifier)</span></div>
-      <div class="stat rise"><b><span class="num" data-to="47">0</span></b><span>Physical model types</span></div>
+      <div class="stat rise"><b><span class="num" data-to="49">0</span></b><span>Physical model types</span></div>
     </div>
-    <p class="note rise" style="margin-top:14px" data-i18n-html>How finely a part is modeled varies by field. The 158 tubes have 115 distinct parameter sets and the 160 op-amps have 107. The 180 germanium transistors now carry per-part transition frequency and junction capacitance taken from datasheets, splitting them into 169 sets, so <b style="color:#9aa5b8;font-weight:500">almost every part number behaves differently</b> (unit-to-unit hFE spread is still far wider on the real thing).</p>
+    <p class="note rise" style="margin-top:14px" data-i18n-html>How finely a part is modeled varies by field. The 158 tubes have 115 distinct parameter sets and the 160 op-amps have 107. The 180 germanium transistors now carry per-part transition frequency and junction capacitance taken from datasheets, splitting them into 169 sets, so <b style="color:var(--fg-0);font-weight:700">almost every part number behaves differently</b> (unit-to-unit hFE spread is still far wider on the real thing).</p>
 
     <div class="marquee" aria-hidden="true">
       <div class="mrow a" id="m1"></div>
@@ -1115,12 +1141,12 @@ document.addEventListener("DOMContentLoaded", function () {
           <div class="meter"><span>THD</span><b id="m-thd" class="hl-o">0.0%</b></div>
           <div class="meter"><span>3rd harmonic</span><b id="m-h" class="hl-p">0.5%</b></div>
         </div>
-        <p class="note" style="margin-top:20px" data-i18n-html>The waveform and spectrum on the right are computed right here on this page (a sine wave plus a tanh soft clip, then a DFT). Because it is squashed symmetrically, <b style="color:#9aa5b8;font-weight:500">no even harmonics appear</b> - that is why every other bar is missing. The app itself goes much further, solving the physical equations of each device simultaneously.</p>
+        <p class="note" style="margin-top:20px" data-i18n-html>The waveform and spectrum on the right are computed right here on this page (a sine wave plus a tanh soft clip, then a DFT). Because it is squashed symmetrically, <b style="color:var(--fg-0);font-weight:700">no even harmonics appear</b> - that is why every other bar is missing. The app itself goes much further, solving the physical equations of each device simultaneously.</p>
       </div>
 
       <div class="stage" id="stage2" style="aspect-ratio:4/3.1">
         <div class="pane on" style="display:flex;flex-direction:column">
-          <div class="pane-t">Scope - IN <span style="color:var(--blue)">■</span> / OUT <span style="color:var(--green)">■</span>  · Scroll to raise DRIVE</div>
+          <div class="pane-t">Scope - IN <span style="color:var(--sig-in)">■</span> / OUT <span style="color:var(--sig-out)">■</span>  · Scroll to raise DRIVE</div>
           <div class="wave-wrap" style="flex:1">
             <svg class="wave-svg" id="w1" viewBox="0 0 400 160" preserveAspectRatio="none">
               <line class="grid" x1="0" y1="40" x2="400" y2="40"></line>
@@ -1311,7 +1337,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 <footer>
   <div class="f-in">
-    <span><span style="color:var(--orange)">⚡</span> <b style="color:var(--text)">Rosso</b>  - a circuit simulator for guitar effects</span>
+    <span><svg class="spark" style="vertical-align:-4px;margin-right:6px" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 6 14h5l-1 7 7-11h-5z"/></svg><b style="color:var(--text)">Rosso</b>  - a circuit simulator for guitar effects</span>
     <a href="https://github.com/tsukuba-onkyo/Rosso-dist/releases">Releases</a>
     <a href="https://github.com/tsukuba-onkyo/Rosso-dist/issues">Report a bug</a>
     <a href="https://x.com/tsukuba_ac">X (@tsukuba_ac)</a>
@@ -1365,6 +1391,102 @@ function revealAll() {
   for (var i = 0; i < items.length; i++) io.observe(items[i]);
   /* ここまで来れば出現処理は生きているので保険を解除する */
   clearTimeout(window.__revealGuard);
+})();
+
+/* ============================================================
+   3b. 導入 — グリッドと見出しの線が左上から同じ波で広がり、最後に塗りが満ちる
+   正本は 2026-11-27 にユーザーと決めた試作 (reports/site-intro-prototype.html)。
+   全体 約 2.5 秒。波の先端は光らせない (シームレスなフェード)。
+   グリッドは 22px・5マスごとに少し濃い線・画面の端に向かって消える。
+   導入が終わってもグリッドは最後の絵のまま残す。
+   ============================================================ */
+(function () {
+  var html = document.documentElement;
+  var cv = document.getElementById("intro-grid");
+  var h1 = document.getElementById("hero-h1");
+  if (!cv || !h1 || !cv.getContext) { html.classList.remove("intro"); return; }
+  var ctx = cv.getContext("2d");
+  var eb = document.querySelector(".hero .intro-eb");
+  var rest = [].slice.call(document.querySelectorAll(".hero .intro-rest"));
+  var G = 22, W = 0, H = 0, t0 = 0, raf = 0, lastW = -1;
+  var sm = function (x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+  var eo = function (x) { x = clamp(x, 0, 1); return 1 - Math.pow(1 - x, 3); };
+
+  function size() {
+    var d = window.devicePixelRatio || 1;
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = Math.round(W * d); cv.height = Math.round(H * d);
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+  }
+  /* t 秒の時点の絵を描く。t が十分大きければ最後の絵 */
+  function draw(t, live) {
+    var ox = -40, oy = -40, Rmax = Math.hypot(W - ox, H - oy);
+    var R = eo(t / 1.5) * Rmax * 1.25, band = Rmax * 0.45;
+    ctx.clearRect(0, 0, W, H); ctx.lineWidth = 1;
+    var vig = function (x, y) {
+      return 1 - sm(Math.hypot((x - W * 0.4) / (W * 0.75), (y - H * 0.45) / (H * 0.85)) - 0.4);
+    };
+    var seg = function (x1, y1, x2, y2, mj) {
+      var mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+      var a = sm((R - Math.hypot(mx - ox, my - oy)) / band) * vig(mx, my);
+      if (a <= .002) return;
+      ctx.strokeStyle = "rgba(255,255,255," + ((mj ? 0.085 : 0.04) * a) + ")";
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    };
+    var x, y, mj;
+    for (x = 0.5; x < W; x += G) { mj = Math.round((x - .5) / G) % 5 === 0; for (y = 0; y < H; y += G) seg(x, y, x, y + G, mj); }
+    for (y = 0.5; y < H; y += G) { mj = Math.round((y - .5) / G) % 5 === 0; for (x = 0; x < W; x += G) seg(x, y, x + G, y, mj); }
+    if (!live) return;
+    /* 見出しの線は、グリッドと同じ波の円で切り抜いて広げる */
+    var sr = cv.getBoundingClientRect(), hr = h1.getBoundingClientRect();
+    var cx = ox - (hr.left - sr.left), cy = oy - (hr.top - sr.top);
+    var r0 = Math.max(0, R - band * 0.2), r1 = R + band * 0.25;
+    var m = "radial-gradient(circle at " + cx + "px " + cy + "px, #000 " + (r0 * 0.55) + "px, transparent " + (r1 * 0.62) + "px)";
+    h1.style.webkitMaskImage = m; h1.style.maskImage = m;
+    h1.style.color = "rgba(242,242,242," + sm((t - 1.15) / 0.6) + ")";
+    if (eb) eb.style.opacity = sm((t - 0.15) / 0.7);
+    var r = sm((t - 0.9) / 0.6);
+    rest.forEach(function (el) { el.style.opacity = r; el.style.transform = "translateY(" + ((1 - r) * 8) + "px)"; });
+  }
+  /* 導入を終える。インラインの途中経過を消して CSS の既定 (塗った見出し) に戻す */
+  function finish() {
+    cancelAnimationFrame(raf);
+    clearTimeout(window.__introGuard);
+    html.classList.remove("intro");
+    h1.style.webkitMaskImage = h1.style.maskImage = h1.style.color = "";
+    if (eb) eb.style.opacity = "";
+    rest.forEach(function (el) { el.style.opacity = el.style.transform = ""; });
+  }
+  function frame(now) {
+    /* 保険のタイマーが先に外していたら (裏のタブで rAF が止まっていた等)、最後の絵で終える */
+    if (!html.classList.contains("intro")) { draw(99, false); finish(); return; }
+    var t = (now - t0) / 1000;
+    draw(t, true);
+    if (t < 2.6) raf = requestAnimationFrame(frame); else finish();
+  }
+
+  size(); lastW = W;
+  if (!html.classList.contains("intro")) { draw(99, false); }
+  else {
+    /* 書体が来てから始める (途中で書体が差し替わると見出しの形が跳ぶ)。来なくても 0.8 秒で始める */
+    var go = function () {
+      if (t0) return;
+      size(); t0 = performance.now(); raf = requestAnimationFrame(frame);
+    };
+    if (document.fonts && document.fonts.load) {
+      Promise.race([
+        document.fonts.load('800 1em "LINE Seed JP"'),
+        new Promise(function (ok) { setTimeout(ok, 800); })
+      ]).then(go, go);
+    } else go();
+  }
+  /* 幅が変わったときだけ描き直す (スマホのアドレスバーの出入りでは高さしか変わらない) */
+  window.addEventListener("resize", function () {
+    if (cv.clientWidth === lastW) return;
+    lastW = cv.clientWidth;
+    if (html.classList.contains("intro")) finish();
+    size(); draw(99, false);
+  });
 })();
 
 /* ============================================================
@@ -1425,6 +1547,8 @@ function revealAll() {
       document.removeEventListener("visibilitychange", once);
       start();
     });
+  } else if (document.documentElement.classList.contains("intro")) {
+    setTimeout(start, 1100);   /* 導入で回路図の枠が現れてから描き始める */
   } else {
     start();
   }
@@ -1656,7 +1780,7 @@ onScroll();
   var btns = [].slice.call(document.querySelectorAll(".ab-btn"));
   function render(k) {
     var d = data[k];
-    tbl.innerHTML = '<tr><td>Q1</td><td style="color:var(--green)">' + d.name + "</td></tr>" +
+    tbl.innerHTML = '<tr><td>Q1</td><td style="color:var(--fg-0)">' + d.name + "</td></tr>" +
       d.rows.map(function (r) { return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td></tr>"; }).join("");
     btns.forEach(function (b) { b.classList.toggle("on", b.dataset.ab === k); });
     if (HAS_ANIME && !REDUCED && !document.hidden) {
